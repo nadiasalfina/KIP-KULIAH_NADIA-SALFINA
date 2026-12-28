@@ -1,7 +1,8 @@
+
 {
     "version": "3.0.0-RealTime",
     "institution": "Universitas Lembah Dempo",
-    "last_updated": "2026-12-15 01:38:27",
+    "last_updated": "2026-12-28 20:00:00",
     "bobot_khusus": {
         "aktif_dtsen": 100,
         "no_kip": 100,
@@ -25,5 +26,16 @@
         "sangat_layak_min": 0.75,
         "layak_min": 0.55,
         "dipertimbangkan_min": 0.4
+    },
+    "kriteria_15": {
+        "nama": "Jarak Pusat Kota (KM)",
+        "jenis": "benefit",
+        "aturan": {
+            "P1": {"jarak": ">30", "skor": 30},
+            "P2": {"jarak": "21-30", "skor": 25},
+            "P3": {"jarak": "11-20", "skor": 20},
+            "P4": {"jarak": "5-10", "skor": 15},
+            "P5": {"jarak": "<5", "skor": 10}
+        }
     }
 }
