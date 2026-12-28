@@ -23,54 +23,90 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    html, body, [class*="css"] { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    .hero-header {
-        background: linear-gradient(135deg, #0B192C 0%, #1E3E62 60%, #2C5364 100%);
-        padding: 2rem 2.5rem;
-        border-radius: 18px;
-        color: #FFFFFF;
-        margin-bottom: 1.5rem;
-        border-left: 6px solid #F59E0B;
-        box-shadow: 0 12px 28px rgba(11, 25, 44, 0.18);
-    }
-    .hero-header h1 { font-size: 1.8rem; font-weight: 800; margin: 0 0 0.4rem 0; color: #FFFFFF; }
-    .hero-header p { font-size: 0.96rem; color: #E2E8F0; margin: 0; }
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
 
-    .realtime-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(16, 185, 129, 0.18);
-        border: 1px solid #10B981;
-        color: #A7F3D0;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        margin-bottom: 0.75rem;
-    }
+.stApp {
+    background: #F4F7FC;
+}
 
-    .kpi-card {
-        background: #FFFFFF;
-        padding: 1.2rem;
-        border-radius: 14px;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
-        text-align: center;
-    }
-    .kpi-card span { font-size: 0.8rem; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-card h2 { font-size: 1.85rem; font-weight: 800; margin: 0.25rem 0 0 0; color: #0F172A; }
+[data-testid="stSidebar"] {
+    background: #142D4E;
+}
 
-    .role-badge {
-        display: inline-block;
-        padding: 0.25rem 0.75rem;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        text-transform: uppercase;
-    }
+[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
+
+.hero-header {
+    background: linear-gradient(120deg, #142D4E, #24558A);
+    padding: 30px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 25px;
+    border-left: 6px solid #F2B84B;
+    box-shadow: 0 8px 24px rgba(20,45,78,0.15);
+}
+
+.hero-header h1 {
+    color: white;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.hero-header p {
+    color: #E2EAF5;
+}
+
+.kpi-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+    text-align: center;
+}
+
+.kpi-card span {
+    color: #64748B;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.kpi-card h2 {
+    color: #142D4E;
+    font-size: 32px;
+    font-weight: 800;
+    margin-top: 8px;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.stButton > button {
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    background: #24558A;
+    color: white;
+}
+
+.stButton > button:hover {
+    background: #142D4E;
+    color: white;
+}
+
+[data-testid="stDataFrame"] {
+    border-radius: 12px;
+}
 </style>
 """, unsafe_allow_html=True)
 
