@@ -23,51 +23,69 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --green: #087F5B;
+    --dark-green: #064E3B;
+    --gold: #D6A84F;
+    --background: #F3F8F5;
+}
 
 html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
 }
 
 .stApp {
-    background: #F4F7FC;
+    background: var(--background);
 }
 
+/* Sidebar */
 [data-testid="stSidebar"] {
-    background: #142D4E;
+    background: linear-gradient(180deg, #064E3B, #087F5B);
 }
 
 [data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
+    color: #FFFFFF;
 }
 
+/* Judul halaman */
+h1, h2, h3 {
+    color: #064E3B;
+    font-weight: 800;
+}
+
+/* Header utama */
 .hero-header {
-    background: linear-gradient(120deg, #142D4E, #24558A);
-    padding: 30px;
-    border-radius: 18px;
+    background: linear-gradient(120deg, #064E3B, #10A37F);
+    padding: 32px;
+    border-radius: 20px;
     color: white;
     margin-bottom: 25px;
-    border-left: 6px solid #F2B84B;
-    box-shadow: 0 8px 24px rgba(20,45,78,0.15);
+    border-bottom: 5px solid #D6A84F;
+    box-shadow: 0 10px 25px rgba(6,78,59,0.15);
 }
 
 .hero-header h1 {
     color: white;
-    font-size: 28px;
+    font-size: 29px;
     font-weight: 800;
 }
 
 .hero-header p {
-    color: #E2EAF5;
+    color: #D1FAE5;
 }
 
+/* Kartu statistik */
 .kpi-card {
     background: white;
-    padding: 22px;
-    border-radius: 16px;
-    border: 1px solid #E2E8F0;
-    box-shadow: 0 4px 14px rgba(15,23,42,0.05);
-    text-align: center;
+    padding: 24px;
+    border-radius: 18px;
+    border: 1px solid #DDEBE3;
+    border-top: 4px solid #087F5B;
+    box-shadow: 0 5px 15px rgba(6,78,59,0.06);
+    text-align: left;
 }
 
 .kpi-card span {
@@ -77,36 +95,45 @@ html, body, [class*="css"] {
 }
 
 .kpi-card h2 {
-    color: #142D4E;
+    color: #087F5B;
     font-size: 32px;
     font-weight: 800;
     margin-top: 8px;
 }
 
-.role-badge {
-    display: inline-block;
-    padding: 6px 13px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
+/* Tombol */
 .stButton > button {
-    border-radius: 10px;
-    font-weight: 600;
-    border: none;
-    background: #24558A;
+    background: #087F5B;
     color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    padding: 10px 18px;
 }
 
 .stButton > button:hover {
-    background: #142D4E;
+    background: #064E3B;
     color: white;
 }
 
-[data-testid="stDataFrame"] {
-    border-radius: 12px;
+/* Tabel */
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    border-radius: 14px;
+    border: 1px solid #DDEBE3;
+    overflow: hidden;
 }
+
+/* Input */
+input, textarea {
+    border-radius: 10px !important;
+}
+
+/* Garis pemisah */
+hr {
+    border-color: #DDEBE3;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
