@@ -11,7 +11,27 @@ def evaluate_applicant(row, cfg):
     gagal_mutlak = False
     alasan_gugur = []
     detail = {}
+    # 15. Jarak Pusat Kota (KM)
+    try:
+        jarak = float(row.get("Jarak Pusat Kota (KM)", 0))
+    except (ValueError, TypeError):
+        jarak = 0
 
+    if jarak > 30:
+        p_jarak = bu["P1"]
+    elif jarak >= 21:
+        p_jarak = bu["P2"]
+    elif jarak >= 11:
+        p_jarak = bu["P3"]
+    elif jarak >= 5:
+        p_jarak = bu["P4"]
+    elif jarak > 0:
+        p_jarak = bu["P5"]
+    else:
+        p_jarak = 0
+
+    skor += p_jarak
+    detail["Jarak Pusat Kota"] = p_jarak
     bk = cfg["bobot_khusus"]
     bu = cfg["bobot_prioritas_umum"]
 
