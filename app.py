@@ -133,6 +133,28 @@ input, textarea {
 hr {
     border-color: #DDEBE3;
 }
+/* Memperjelas tulisan halaman utama */
+.stApp,
+.stApp p,
+.stApp label,
+.stApp [data-testid="stMarkdownContainer"] p {
+    color: #263238;
+}
+
+.stApp h1,
+.stApp h2,
+.stApp h3 {
+    color: #064E3B;
+}
+
+/* Tulisan pada kartu */
+.kpi-card span {
+    color: #64748B;
+}
+
+.kpi-card h2 {
+    color: #087F5B;
+}
 
 </style>
 """, unsafe_allow_html=True)
