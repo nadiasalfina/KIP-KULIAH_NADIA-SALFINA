@@ -155,6 +155,14 @@ hr {
 .kpi-card h2 {
     color: #087F5B;
 }
+[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p {
+    color: #E2F5EC !important;
+}
 
 </style>
 """, unsafe_allow_html=True)
