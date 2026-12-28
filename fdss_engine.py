@@ -11,30 +11,10 @@ def evaluate_applicant(row, cfg):
     gagal_mutlak = False
     alasan_gugur = []
     detail = {}
-    # 15. Jarak Pusat Kota (KM)
-    try:
-        jarak = float(row.get("Jarak Pusat Kota (KM)", 0))
-    except (ValueError, TypeError):
-        jarak = 0
-
-    if jarak > 30:
-        p_jarak = bu["P1"]
-    elif jarak >= 21:
-        p_jarak = bu["P2"]
-    elif jarak >= 11:
-        p_jarak = bu["P3"]
-    elif jarak >= 5:
-        p_jarak = bu["P4"]
-    elif jarak > 0:
-        p_jarak = bu["P5"]
-    else:
-        p_jarak = 0
-
-    skor += p_jarak
-    detail["Jarak Pusat Kota"] = p_jarak
+     
     bk = cfg["bobot_khusus"]
     bu = cfg["bobot_prioritas_umum"]
-
+    
     # 1. Aktif DTSEN (+100)
     t_dtsen = str(row.get("Aktif DTSEN", "")).lower().strip()
     if "aktif" in t_dtsen and "tidak" not in t_dtsen:
@@ -196,8 +176,30 @@ def evaluate_applicant(row, cfg):
     skor += p_tanggungan
 
     detail["Prestasi & Tanggungan"] = p_prestasi + p_tanggungan
+        # 15. Jarak Pusat Kota (KM)
+    try:
+        jarak = float(row.get("Jarak Pusat Kota (KM)", 0))
+    except (ValueError, TypeError):
+        jarak = 0
 
-    SKOR_MIN, SKOR_MAX = 115.0, 810.0
+    if jarak > 30:
+        p_jarak = bu["P1"]
+    elif jarak >= 21:
+        p_jarak = bu["P2"]
+    elif jarak >= 11:
+        p_jarak = bu["P3"]
+    elif jarak >= 5:
+        p_jarak = bu["P4"]
+    elif jarak > 0:
+        p_jarak = bu["P5"]
+    else:
+        p_jarak = 0
+
+    skor += p_jarak
+    detail["Jarak Pusat Kota"] = p_jarak
+
+    SKOR_MIN = 115.0
+    SKOR_MAX = 810.0 + bu["P1"]
     if gagal_mutlak:
         indeks_fuzzy = 0.0
         kategori_fdss = "TIDAK MEMENUHI SYARAT"
