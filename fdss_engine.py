@@ -10,7 +10,6 @@ def trimf(x, a, b, c):
     kanan = (c - x) / (c - b) if c != b else np.zeros_like(x)
     return np.clip(np.minimum(kiri, kanan), 0, 1)
 
-
 def trapmf(x, a, b, c, d):
     """Trapezoidal Membership Function."""
     x = np.asarray(x, dtype=float)
@@ -269,17 +268,17 @@ def evaluate_applicant(row, cfg):
             np.interp(rata_rata, x, sangat_layak)
         ])
 
-# Agregasi fuzzy menggunakan metode Mamdani
-output_fuzzy = np.maximum(
-    np.maximum(
-        derajat[0] * kurang_layak,
-        derajat[1] * dipertimbangkan
-    ),
-    np.maximum(
-        derajat[2] * layak,
-        derajat[3] * sangat_layak
-    )
-)
+         # Agregasi fuzzy menggunakan metode Mamdani
+        output_fuzzy = np.maximum(
+            np.maximum(
+                derajat[0] * kurang_layak,
+                derajat[1] * dipertimbangkan
+            ),
+            np.maximum(
+                derajat[2] * layak,
+                derajat[3] * sangat_layak
+            )
+        )
 
         # Defuzzifikasi menggunakan metode Centroid
         indeks_fuzzy = centroid_defuzzification(x, output_fuzzy)
