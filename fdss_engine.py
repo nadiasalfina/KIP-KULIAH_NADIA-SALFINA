@@ -1,6 +1,36 @@
 import re
 import json
 import numpy as np
+#fungsi fuzzy ditambahkan disini
+
+def trimf(x, a, b, c):
+    """Triangular Membership Function."""
+    x = np.asarray(x, dtype=float)
+    kiri = (x - a) / (b - a) if b != a else np.zeros_like(x)
+    kanan = (c - x) / (c - b) if c != b else np.zeros_like(x)
+    return np.clip(np.minimum(kiri, kanan), 0, 1)
+
+
+def trapmf(x, a, b, c, d):
+    """Trapezoidal Membership Function."""
+    x = np.asarray(x, dtype=float)
+
+    kiri = (x - a) / (b - a) if b != a else np.ones_like(x)
+    kanan = (d - x) / (d - c) if d != c else np.ones_like(x)
+
+    return np.clip(np.minimum(np.minimum(kiri, 1), kanan), 0, 1)
+
+def centroid_defuzzification(x, membership):
+    """Menghitung nilai akhir menggunakan metode Centroid."""
+    x = np.asarray(x, dtype=float)
+    membership = np.asarray(membership, dtype=float)
+
+    total = np.sum(membership)
+
+    if total == 0:
+        return 0.0
+
+    return float(np.sum(x * membership) / total)
 
 def load_rules(config_path="rules_config.json"):
     with open(config_path, "r", encoding="utf-8") as f:
@@ -198,22 +228,71 @@ def evaluate_applicant(row, cfg):
     skor += p_jarak
     detail["Jarak Pusat Kota"] = p_jarak
 
-    SKOR_MIN = 115.0
-    SKOR_MAX = 810.0 + bu["P1"]
+   
     if gagal_mutlak:
         indeks_fuzzy = 0.0
         kategori_fdss = "TIDAK MEMENUHI SYARAT"
     else:
-        indeks_fuzzy = float(np.clip((skor - SKOR_MIN) / (SKOR_MAX - SKOR_MIN), 0.0, 1.0))
-        fm = cfg["fuzzy_membership"]
-        if indeks_fuzzy >= fm["sangat_layak_min"]:
+        # Empat dimensi penilaian
+        dimensi = np.array([
+            detail["Aktif DTSEN"] + detail["Desil DTSEN"] +
+            detail["No. KIP"] + detail["No. KKS"],
+
+            detail["Pekerjaan Ortu"] +
+            detail["Penghasilan Ortu"],
+
+            detail["Rumah & Sanitasi"],
+
+            detail["Prestasi & Tanggungan"] +
+            detail["Jarak Pusat Kota"]
+        ], dtype=float)
+
+        # Normalisasi masing-masing dimensi
+        batas_maks = np.array([450, 120, 85, 90], dtype=float)
+        nilai = np.clip(dimensi / batas_maks, 0, 1)
+
+        # Fungsi keanggotaan fuzzy
+        x = np.linspace(0, 1, 101)
+
+        sangat_layak = trapmf(x, 0.65, 0.80, 1.0, 1.0)
+        layak = trimf(x, 0.35, 0.60, 0.85)
+        dipertimbangkan = trimf(x, 0.15, 0.35, 0.60)
+        kurang_layak = trapmf(x, 0.0, 0.0, 0.20, 0.40)
+
+        # Agregasi empat dimensi
+        rata_rata = float(np.mean(nilai))
+
+        derajat = np.array([
+            np.interp(rata_rata, x, kurang_layak),
+            np.interp(rata_rata, x, dipertimbangkan),
+            np.interp(rata_rata, x, layak),
+            np.interp(rata_rata, x, sangat_layak)
+        ])
+
+                # Agregasi fuzzy menggunakan metode Centroid
+        output_fuzzy = (
+            np.maximum(
+                np.maximum(
+                    derajat[0] * kurang_layak,
+                    derajat[1] * dipertimbangkan
+                ),
+                np.maximum(
+                    derajat[2] * layak,
+                    derajat[3] * sangat_layak
+                )
+        )
+
+        indeks_fuzzy = centroid_defuzzification(x, output_fuzzy)
+        indeks_fuzzy = float(np.clip(indeks_fuzzy, 0, 1))
+        if indeks_fuzzy >= 0.75:
             kategori_fdss = "SANGAT LAYAK"
-        elif indeks_fuzzy >= fm["layak_min"]:
+        elif indeks_fuzzy >= 0.55:
             kategori_fdss = "LAYAK"
-        elif indeks_fuzzy >= fm["dipertimbangkan_min"]:
+        elif indeks_fuzzy >= 0.40:
             kategori_fdss = "DIPERTIMBANGKAN"
         else:
             kategori_fdss = "KURANG LAYAK"
+
 
     return {
         "Skor_Pakar": skor,
