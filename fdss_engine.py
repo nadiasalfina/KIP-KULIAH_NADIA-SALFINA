@@ -269,19 +269,21 @@ def evaluate_applicant(row, cfg):
             np.interp(rata_rata, x, sangat_layak)
         ])
 
-                # Agregasi fuzzy menggunakan metode Centroid
-        output_fuzzy = (
-            np.maximum(
-                np.maximum(
-                    derajat[0] * kurang_layak,
-                    derajat[1] * dipertimbangkan
-                ),
-                np.maximum(
-                    derajat[2] * layak,
-                    derajat[3] * sangat_layak
-                )
-        )
+# Agregasi fuzzy menggunakan metode Mamdani
+output_fuzzy = np.maximum(
+    np.maximum(
+        derajat[0] * kurang_layak,
+        derajat[1] * dipertimbangkan
+    ),
+    np.maximum(
+        derajat[2] * layak,
+        derajat[3] * sangat_layak
+    )
+)
 
+# Defuzzifikasi menggunakan metode Centroid
+indeks_fuzzy = centroid_defuzzification(x, output_fuzzy)
+indeks_fuzzy = float(np.clip(indeks_fuzzy, 0, 1))      
         indeks_fuzzy = centroid_defuzzification(x, output_fuzzy)
         indeks_fuzzy = float(np.clip(indeks_fuzzy, 0, 1))
         if indeks_fuzzy >= 0.75:
