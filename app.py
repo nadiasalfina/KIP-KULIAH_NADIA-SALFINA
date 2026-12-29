@@ -917,8 +917,14 @@ elif selected_portal == "🛡️ Portal Administrator":
         with c_sk1:
             nomor_sk_input = st.text_input("Nomor Surat Keputusan (SK) Rektor:", value="SK/042/UNIVED-KIP/2026")
         with c_sk2:
-            kuota_input = st.number_input("Jumlah Kuota Penerima Ditetapkan:", min_value=1, max_value=500, value=min(10, max(1, len(df_kandidat_siap))))
-
+            kuota_input = st.number_input(
+    "Jumlah Kuota Penerima Ditetapkan:",
+    min_value=1,
+    max_value=500,
+    value=18,
+    step=1,
+    key="kuota_penerima"
+)
         if st.button("🏅 Tetapkan & Publikasikan Hasil Final ke Portal Umum", use_container_width=True):
             if df_kandidat_siap.empty:
                 st.warning("Belum ada calon penerima yang diverifikasi oleh Operator.")
