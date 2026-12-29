@@ -284,8 +284,6 @@ output_fuzzy = np.maximum(
 # Defuzzifikasi menggunakan metode Centroid
 indeks_fuzzy = centroid_defuzzification(x, output_fuzzy)
 indeks_fuzzy = float(np.clip(indeks_fuzzy, 0, 1))      
-        indeks_fuzzy = centroid_defuzzification(x, output_fuzzy)
-        indeks_fuzzy = float(np.clip(indeks_fuzzy, 0, 1))
         if indeks_fuzzy >= 0.75:
             kategori_fdss = "SANGAT LAYAK"
         elif indeks_fuzzy >= 0.55:
