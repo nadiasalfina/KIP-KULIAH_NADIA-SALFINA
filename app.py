@@ -795,7 +795,8 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             ORDER BY e.flag_gugur ASC, e.indeks_fuzzy DESC
         """, conn)
         conn.close()
-                st.write("PEMERIKSAAN STATUS PENDAFTAR")
+
+        st.write("PEMERIKSAAN STATUS PENDAFTAR")
         st.dataframe(
             df_all_op[
                 ["no_pendaftaran", "nama_siswa",
@@ -803,7 +804,6 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             ],
             use_container_width=True
         )
-
         st.dataframe(df_all_op, use_container_width=True, hide_index=True)
 
         if not df_all_op.empty:
