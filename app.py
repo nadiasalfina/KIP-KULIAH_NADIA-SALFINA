@@ -465,16 +465,22 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             else:
                 st.warning("Data analisis belum tersedia.")
 
-            df_sens = pd.DataFrame(hasil_sens)
+           
+            if len(hasil_sens) > 0:
+                df_sens = pd.DataFrame(hasil_sens)
 
-            for kolom, nama_rank in [
-                ("Indeks Baseline", "Peringkat Baseline"),
-                ("Indeks Ekonomi", "Peringkat Ekonomi"),
-                ("Indeks Wilayah", "Peringkat Wilayah")
-            ]:
-                df_sens[nama_rank] = (
-                    df_sens[kolom].rank(ascending=False, method="min").astype(int)
-                )
+                for kolom, nama_rank in [
+                    ("Indeks Baseline", "Peringkat Baseline"),
+                    ("Indeks Ekonomi", "Peringkat Ekonomi"),
+                    ("Indeks Wilayah", "Peringkat Wilayah")
+                ]:
+                    df_sens[nama_rank] = (
+                        df_sens[kolom]
+                        .rank(ascending=False, method="min")
+                        .astype(int)
+                    )
+            else:
+                st.warning("Data sensitivitas belum tersedia.")
 
             st.markdown("#### Perbandingan Peringkat Seluruh Skenario")
             st.dataframe(
