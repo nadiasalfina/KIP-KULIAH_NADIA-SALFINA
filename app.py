@@ -372,7 +372,7 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
         "🔎 Cek Status Kelulusan Cepat"
     ])
 
-        with tab_sk:
+  with tab_sk:
         st.markdown("#### Daftar Resmi Penerima Bantuan Pendidikan KIP Kuliah Universitas Lembah Dempo")
         if df_final_pub.empty:
             st.info("Pengumuman penetapan final SK Rektor belum dipublikasikan oleh Administrator.")
