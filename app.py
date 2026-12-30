@@ -413,7 +413,7 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
     FROM calon_pendaftar p
     LEFT JOIN hasil_evaluasi_fdss e
         ON p.no_pendaftaran = e.no_pendaftaran
-""", conn_viz)
+    """, conn_viz)
             conn_viz.close()
 
             st.markdown("#### 📈 Analitik Visual & Penjelasan Akademik Mendalam Metode FDSS")
