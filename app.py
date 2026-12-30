@@ -449,9 +449,11 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
     # =====================================================
     # TAB 2: VISUALISASI DAN ANALISIS
     # =====================================================
+    
+    with tab_grafik:
 
-   with tab_grafik:
         if not df_pendaftar_pub.empty:
+
             conn_viz = get_db_connection()
 
             kolom_db = pd.read_sql_query(
@@ -463,6 +465,10 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             st.write(kolom_db["name"].tolist())
 
             conn_viz.close()
+
+        else:
+            st.warning("Data pendaftar masih kosong.")
+
 
             df_viz_full = pd.read_sql_query("""
                 SELECT
