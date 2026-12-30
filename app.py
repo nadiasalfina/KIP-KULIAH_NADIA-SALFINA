@@ -380,40 +380,41 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             df_tampil_sk = df_final_pub[["nomor_sk", "no_pendaftaran", "nama_siswa", "asal_sekolah", "prodi", "indeks_fuzzy", "status_penetapan", "tanggal_penetapan"]].copy()
             df_tampil_sk.insert(0, "No", range(1, len(df_tampil_sk) + 1))
             st.dataframe(df_tampil_sk, use_container_width=True, hide_index=True)
-
     with tab_grafik:
         if not df_pendaftar_pub.empty:
             conn_viz = get_db_connection()
-           df_viz_full = pd.read_sql_query("""
-    SELECT
-        p.no_pendaftaran,
-        p.nama_siswa,
-        p.prodi,
-        p.desil_dtsen,
-        p.aktif_dtsen,
-        p.no_kip,
-        p.no_kks,
-        p.pekerjaan_ayah,
-        p.pekerjaan_ibu,
-        p.penghasilan_ayah,
-        p.penghasilan_ibu,
-        p.kepemilikan_rumah,
-        p.sumber_listrik,
-        p.luas_tanah,
-        p.luas_bangunan,
-        p.sumber_air,
-        p.mck,
-        p.prestasi_siswa,
-        p.jumlah_tanggungan,
-        p.jarak_pusat_kota,
-        e.skor_pakar,
-        e.indeks_fuzzy,
-        e.kategori_keputusan,
-        e.keterangan
-    FROM calon_pendaftar p
-    LEFT JOIN hasil_evaluasi_fdss e
-        ON p.no_pendaftaran = e.no_pendaftaran
-    """, conn_viz)
+
+            df_viz_full = pd.read_sql_query("""
+                SELECT
+                    p.no_pendaftaran,
+                    p.nama_siswa,
+                    p.prodi,
+                    p.desil_dtsen,
+                    p.aktif_dtsen,
+                    p.no_kip,
+                    p.no_kks,
+                    p.pekerjaan_ayah,
+                    p.pekerjaan_ibu,
+                    p.penghasilan_ayah,
+                    p.penghasilan_ibu,
+                    p.kepemilikan_rumah,
+                    p.sumber_listrik,
+                    p.luas_tanah,
+                    p.luas_bangunan,
+                    p.sumber_air,
+                    p.mck,
+                    p.prestasi_siswa,
+                    p.jumlah_tanggungan,
+                    p.jarak_pusat_kota,
+                    e.skor_pakar,
+                    e.indeks_fuzzy,
+                    e.kategori_keputusan,
+                    e.keterangan
+                FROM calon_pendaftar p
+                LEFT JOIN hasil_evaluasi_fdss e
+                    ON p.no_pendaftaran = e.no_pendaftaran
+            """, conn_viz)
+
             conn_viz.close()
 
             st.markdown("#### 📈 Analitik Visual & Penjelasan Akademik Mendalam Metode FDSS")
