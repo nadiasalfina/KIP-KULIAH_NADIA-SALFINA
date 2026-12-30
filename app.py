@@ -380,7 +380,7 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             df_tampil_sk = df_final_pub[["nomor_sk", "no_pendaftaran", "nama_siswa", "asal_sekolah", "prodi", "indeks_fuzzy", "status_penetapan", "tanggal_penetapan"]].copy()
             df_tampil_sk.insert(0, "No", range(1, len(df_tampil_sk) + 1))
             st.dataframe(df_tampil_sk, use_container_width=True, hide_index=True)
-       with tab_grafik:
+     with tab_grafik:
         if not df_pendaftar_pub.empty:
             conn_viz = get_db_connection()
 
