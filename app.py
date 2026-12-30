@@ -456,7 +456,7 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
 
             conn_viz = get_db_connection()
 
-                        kolom_db = pd.read_sql_query(
+            kolom_db = pd.read_sql_query(
                 "PRAGMA table_info(calon_pendaftar)",
                 conn_viz
             )
