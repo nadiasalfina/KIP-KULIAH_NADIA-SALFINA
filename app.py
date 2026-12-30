@@ -450,21 +450,19 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
     # TAB 2: VISUALISASI DAN ANALISIS
     # =====================================================
 
-    with tab_grafik:
+   with tab_grafik:
+    if not df_pendaftar_pub.empty:
+        conn_viz = get_db_connection()
 
-        if not df_pendaftar_pub.empty:
+        kolom_db = pd.read_sql_query(
+            "PRAGMA table_info(calon_pendaftar)",
+            conn_viz
+        )
 
-            conn_viz = get_db_connection()
+        st.write("DAFTAR KOLOM DATABASE:")
+        st.write(kolom_db["name"].tolist())
 
-            kolom_db = pd.read_sql_query(
-                "PRAGMA table_info(calon_pendaftar)",
-                conn_viz
-            )
-
-            st.write("DAFTAR KOLOM DATABASE:")
-            st.write(kolom_db["name"].tolist())
-
-            conn_viz.close()
+        conn_viz.close()
 
             df_viz_full = pd.read_sql_query("""
                 SELECT
