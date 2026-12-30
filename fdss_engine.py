@@ -35,7 +35,7 @@ def load_rules(config_path="rules_config.json"):
     with open(config_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def evaluate_applicant(row, cfg):
+def evaluate_applicant(row, cfg, scenario="baseline"):
     skor = 0
     gagal_mutlak = False
     alasan_gugur = []
@@ -227,7 +227,23 @@ def evaluate_applicant(row, cfg):
     skor += p_jarak
     detail["Jarak Pusat Kota"] = p_jarak
 
-   
+    # ANALISIS SENSITIVITAS FDSS
+    if scenario == "ekonomi":
+        for kunci, faktor in [
+            ("Pekerjaan Ortu", 1.50),
+            ("Penghasilan Ortu", 1.50),
+            ("No. KIP", 0.70),
+            ("No. KKS", 0.70)
+        ]:
+            nilai_lama = detail[kunci]
+            detail[kunci] = nilai_lama * faktor
+            skor += detail[kunci] - nilai_lama
+
+    elif scenario == "wilayah":
+        nilai_lama = detail["Jarak Pusat Kota"]
+        detail["Jarak Pusat Kota"] = nilai_lama * 2.00
+        skor += detail["Jarak Pusat Kota"] - nilai_lama   
+    
     if gagal_mutlak:
         indeks_fuzzy = 0.0
         kategori_fdss = "TIDAK MEMENUHI SYARAT"
