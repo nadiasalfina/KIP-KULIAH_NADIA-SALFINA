@@ -356,6 +356,11 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
     # PORTAL INFORMASI DAN TRANSPARANSI KIP KULIAH
     # =====================================================
 
+    
+    # =====================================================
+    # PORTAL INFORMASI DAN TRANSPARANSI KIP KULIAH
+    # =====================================================
+
     st.subheader("📢 Portal Informasi & Transparansi Seleksi KIP Kuliah")
 
     k1, k2, k3, k4 = st.columns(4)
@@ -449,26 +454,12 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
     # =====================================================
     # TAB 2: VISUALISASI DAN ANALISIS
     # =====================================================
-    
+
     with tab_grafik:
 
         if not df_pendaftar_pub.empty:
 
             conn_viz = get_db_connection()
-
-            kolom_db = pd.read_sql_query(
-                "PRAGMA table_info(calon_pendaftar)",
-                conn_viz
-            )
-
-            st.write("DAFTAR KOLOM DATABASE:")
-            st.write(kolom_db["name"].tolist())
-
-            conn_viz.close()
-
-        else:
-            st.warning("Data pendaftar masih kosong.")
-
 
             df_viz_full = pd.read_sql_query("""
                 SELECT
@@ -501,7 +492,6 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
                 total_n = len(df_viz_full)
 
                 prodi_counts = df_viz_full["prodi"].value_counts()
-
                 desil_counts = df_viz_full["desil_dtsen"].value_counts()
 
                 mean_fuzzy = df_viz_full["indeks_fuzzy"].mean()
@@ -538,18 +528,15 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
                 )
 
                 st.markdown("### Sebaran Program Studi")
-
                 st.bar_chart(prodi_counts)
 
                 st.markdown("### Sebaran Desil DTSEN")
-
                 st.bar_chart(desil_counts)
 
                 st.markdown("### Distribusi Kategori Keputusan FDSS")
 
                 kategori_counts = (
-                    df_viz_full["kategori_keputusan"]
-                    .value_counts()
+                    df_viz_full["kategori_keputusan"].value_counts()
                 )
 
                 st.bar_chart(kategori_counts)
@@ -567,7 +554,11 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
                         x="skor_pakar",
                         y="indeks_fuzzy",
                         color="kategori_keputusan",
-                        hover_data=["nama_siswa", "prodi", "desil_dtsen"],
+                        hover_data=[
+                            "nama_siswa",
+                            "prodi",
+                            "desil_dtsen"
+                        ],
                         title="Korelasi Skor Pakar vs Indeks Defuzzifikasi"
                     )
 
@@ -603,7 +594,9 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
 
             if not cari_no.strip():
 
-                st.warning("Silakan masukkan nomor pendaftaran terlebih dahulu.")
+                st.warning(
+                    "Silakan masukkan nomor pendaftaran terlebih dahulu."
+                )
 
             else:
 
@@ -686,7 +679,6 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
                         )
 
                     st.write("Kategori Keputusan:", kategori)
-
 
 
 # ==============================================================================
