@@ -403,6 +403,9 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
 
             conn_viz.close()
             
+            conn_viz = get_db_connection()
+
+            df_viz_full = pd.read_sql_query("""
                 SELECT
                     p.no_pendaftaran,
                     p.nama_siswa,
@@ -434,6 +437,8 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             """, conn_viz)
 
             conn_viz.close()
+
+                       
                         # ANALISIS SENSITIVITAS FDSS
             st.markdown("### 🔬 Analisis Sensitivitas FDSS")
             st.info("Perbandingan hasil FDSS berdasarkan tiga skenario perubahan bobot.")
