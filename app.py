@@ -391,6 +391,7 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
 
     with tab_grafik:
         if not df_pendaftar_pub.empty:
+
             conn_viz = get_db_connection()
 
             kolom_db = pd.read_sql_query(
@@ -398,25 +399,13 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
                 conn_viz
             )
 
-            st.write("Kolom database calon_pendaftar:")
+            st.markdown("### Daftar Kolom Database")
             st.write(kolom_db["name"].tolist())
 
             conn_viz.close()
-            
-            conn_viz = get_db_connection()
 
-            
-            conn_viz = get_db_connection()
-
-            kolom_db = pd.read_sql_query(
-                "PRAGMA table_info(calon_pendaftar)",
-                conn_viz
-            )
-
-            st.write("DAFTAR KOLOM DATABASE:")
-            st.write(kolom_db["name"].tolist())
-
-            conn_viz.close()
+        else:
+            st.warning("Data pendaftar masih kosong.")
 
                        
                         # ANALISIS SENSITIVITAS FDSS
