@@ -423,40 +423,47 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             st.markdown("### 🔬 Analisis Sensitivitas FDSS")
             st.info("Perbandingan hasil FDSS berdasarkan tiga skenario perubahan bobot.")
 
-            cfg_sens = load_rules()
-            hasil_sens = []
+            
+            # ANALISIS SENSITIVITAS FDSS
+            if "df_viz_full" in locals() and not df_viz_full.empty:
 
-            for _, row in df_viz_full.iterrows():
-                data_pendaftar = {
-                    "Aktif DTSEN": row.get("aktif_dtsen", ""),
-                    "Desil DTSEN": row.get("desil_dtsen", ""),
-                    "No. KIP": row.get("no_kip", ""),
-                    "No. KKS": row.get("no_kks", ""),
-                    "Pekerjaan Ayah": row.get("pekerjaan_ayah", ""),
-                    "Pekerjaan Ibu": row.get("pekerjaan_ibu", ""),
-                    "Penghasilan Ayah": row.get("penghasilan_ayah", ""),
-                    "Penghasilan Ibu": row.get("penghasilan_ibu", ""),
-                    "Kepemilikan Rumah": row.get("kepemilikan_rumah", ""),
-                    "Sumber Listrik": row.get("sumber_listrik", ""),
-                    "Luas Tanah": row.get("luas_tanah", ""),
-                    "Luas Bangunan": row.get("luas_bangunan", ""),
-                    "Sumber Air": row.get("sumber_air", ""),
-                    "MCK": row.get("mck", ""),
-                    "Prestasi Siswa": row.get("prestasi_siswa", ""),
-                    "Jumlah Tanggungan": row.get("jumlah_tanggungan", ""),
-                    "Jarak Pusat Kota (KM)": row.get("jarak_pusat_kota", 0)
-                }
+                cfg_sens = load_rules()
+                hasil_sens = []
 
-                baseline = evaluate_applicant(data_pendaftar, cfg_sens, "baseline")
-                ekonomi = evaluate_applicant(data_pendaftar, cfg_sens, "ekonomi")
-                wilayah = evaluate_applicant(data_pendaftar, cfg_sens, "wilayah")
+                for _, row in df_viz_full.iterrows():
+                    data_pendaftar = {
+                        "Aktif DTSEN": row.get("aktif_dtsen", ""),
+                        "Desil DTSEN": row.get("desil_dtsen", ""),
+                        "No. KIP": row.get("no_kip", ""),
+                        "No. KKS": row.get("no_kks", ""),
+                        "Pekerjaan Ayah": row.get("pekerjaan_ayah", ""),
+                        "Pekerjaan Ibu": row.get("pekerjaan_ibu", ""),
+                        "Penghasilan Ayah": row.get("penghasilan_ayah", ""),
+                        "Penghasilan Ibu": row.get("penghasilan_ibu", ""),
+                        "Kepemilikan Rumah": row.get("kepemilikan_rumah", ""),
+                        "Sumber Listrik": row.get("sumber_listrik", ""),
+                        "Luas Tanah": row.get("luas_tanah", ""),
+                        "Luas Bangunan": row.get("luas_bangunan", ""),
+                        "Sumber Air": row.get("sumber_air", ""),
+                        "MCK": row.get("mck", ""),
+                        "Prestasi Siswa": row.get("prestasi_siswa", ""),
+                        "Jumlah Tanggungan": row.get("jumlah_tanggungan", ""),
+                        "Jarak Pusat Kota (KM)": row.get("jarak_pusat_kota", 0)
+                    }
 
-                hasil_sens.append({
-                    "Nama Mahasiswa": row["nama_siswa"],
-                    "Indeks Baseline": baseline["Indeks_Fuzzy"],
-                    "Indeks Ekonomi": ekonomi["Indeks_Fuzzy"],
-                    "Indeks Wilayah": wilayah["Indeks_Fuzzy"]
-                })
+                    baseline = evaluate_applicant(data_pendaftar, cfg_sens, "baseline")
+                    ekonomi = evaluate_applicant(data_pendaftar, cfg_sens, "ekonomi")
+                    wilayah = evaluate_applicant(data_pendaftar, cfg_sens, "wilayah")
+
+                    hasil_sens.append({
+                        "Nama Mahasiswa": row["nama_siswa"],
+                        "Indeks Baseline": baseline["Indeks_Fuzzy"],
+                        "Indeks Ekonomi": ekonomi["Indeks_Fuzzy"],
+                        "Indeks Wilayah": wilayah["Indeks_Fuzzy"]
+                    })
+
+            else:
+                st.warning("Data analisis belum tersedia.")
 
             df_sens = pd.DataFrame(hasil_sens)
 
