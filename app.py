@@ -393,7 +393,6 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             st.write(kolom_db["name"].tolist())
 
             conn_viz.close()
-            conn_viz.close()
                 SELECT
                     p.no_pendaftaran,
                     p.nama_siswa,
