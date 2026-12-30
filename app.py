@@ -416,6 +416,81 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             """, conn_viz)
 
             conn_viz.close()
+                        # ANALISIS SENSITIVITAS FDSS
+            st.markdown("### 🔬 Analisis Sensitivitas FDSS")
+            st.info("Perbandingan hasil FDSS berdasarkan tiga skenario perubahan bobot.")
+
+            cfg_sens = load_rules()
+            hasil_sens = []
+
+            for _, row in df_viz_full.iterrows():
+                data_pendaftar = {
+                    "Aktif DTSEN": row.get("aktif_dtsen", ""),
+                    "Desil DTSEN": row.get("desil_dtsen", ""),
+                    "No. KIP": row.get("no_kip", ""),
+                    "No. KKS": row.get("no_kks", ""),
+                    "Pekerjaan Ayah": row.get("pekerjaan_ayah", ""),
+                    "Pekerjaan Ibu": row.get("pekerjaan_ibu", ""),
+                    "Penghasilan Ayah": row.get("penghasilan_ayah", ""),
+                    "Penghasilan Ibu": row.get("penghasilan_ibu", ""),
+                    "Kepemilikan Rumah": row.get("kepemilikan_rumah", ""),
+                    "Sumber Listrik": row.get("sumber_listrik", ""),
+                    "Luas Tanah": row.get("luas_tanah", ""),
+                    "Luas Bangunan": row.get("luas_bangunan", ""),
+                    "Sumber Air": row.get("sumber_air", ""),
+                    "MCK": row.get("mck", ""),
+                    "Prestasi Siswa": row.get("prestasi_siswa", ""),
+                    "Jumlah Tanggungan": row.get("jumlah_tanggungan", ""),
+                    "Jarak Pusat Kota (KM)": row.get("jarak_pusat_kota", 0)
+                }
+
+                baseline = evaluate_applicant(data_pendaftar, cfg_sens, "baseline")
+                ekonomi = evaluate_applicant(data_pendaftar, cfg_sens, "ekonomi")
+                wilayah = evaluate_applicant(data_pendaftar, cfg_sens, "wilayah")
+
+                hasil_sens.append({
+                    "Nama Mahasiswa": row["nama_siswa"],
+                    "Indeks Baseline": baseline["Indeks_Fuzzy"],
+                    "Indeks Ekonomi": ekonomi["Indeks_Fuzzy"],
+                    "Indeks Wilayah": wilayah["Indeks_Fuzzy"]
+                })
+
+            df_sens = pd.DataFrame(hasil_sens)
+
+            for kolom, nama_rank in [
+                ("Indeks Baseline", "Peringkat Baseline"),
+                ("Indeks Ekonomi", "Peringkat Ekonomi"),
+                ("Indeks Wilayah", "Peringkat Wilayah")
+            ]:
+                df_sens[nama_rank] = (
+                    df_sens[kolom].rank(ascending=False, method="min").astype(int)
+                )
+
+            st.markdown("#### Perbandingan Peringkat Seluruh Skenario")
+            st.dataframe(
+                df_sens.sort_values("Peringkat Baseline"),
+                use_container_width=True,
+                hide_index=True
+            )
+
+            rho_ekonomi = spearmanr(
+                df_sens["Peringkat Baseline"],
+                df_sens["Peringkat Ekonomi"]
+            ).statistic
+
+            rho_wilayah = spearmanr(
+                df_sens["Peringkat Baseline"],
+                df_sens["Peringkat Wilayah"]
+            ).statistic
+
+            c1, c2 = st.columns(2)
+            c1.metric("Korelasi Spearman Ekonomi", f"{rho_ekonomi:.4f}")
+            c2.metric("Korelasi Spearman Wilayah", f"{rho_wilayah:.4f}")
+
+            st.caption(
+                "Nilai korelasi mendekati 1 menunjukkan urutan peringkat "
+                "relatif stabil dibandingkan skenario baseline."
+            )
 
             st.markdown("#### 📈 Analitik Visual & Penjelasan Akademik Mendalam Metode FDSS")
             st.info("Setiap grafik dilengkapi **Interpretasi Statistik & Akademik Otomatis** yang diperbarui secara real-time mengikuti data terbaru yang masuk ke database.")
