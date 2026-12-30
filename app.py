@@ -807,14 +807,21 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                 status_v = st.selectbox("Keputusan Verifikasi:", ["Terverifikasi", "Berkas Tidak Valid", "Menunggu Verifikasi"])
             with c_op3:
                 catatan_v = st.text_input("Catatan Verifikasi Lapangan/Berkas:", value="Dokumen fisik & DTSEN sesuai")
-
             if st.button("💾 Simpan Verifikasi & Masukkan ke Calon Penerima", use_container_width=True):
-                row_sel = df_all_op[df_all_op["no_pendaftaran"] == pilih_id].iloc[0]
+                row_sel = df_all_op[
+                    df_all_op["no_pendaftaran"] == pilih_id
+                ].iloc[0]
+
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 conn = get_db_connection()
-                conn.execute("UPDATE calon_pendaftar SET status_verifikasi = ?, catatan_operator = ?, updated_at = ? WHERE no_pendaftaran = ?",
-                             (status_v, catatan_v, now_str, pilih_id)
-                             
+
+                conn.execute("""
+                    UPDATE calon_pendaftar
+                    SET status_verifikasi = ?,
+                        catatan_operator = ?,
+                        updated_at = ?
+                    WHERE no_pendaftaran = ?
+                """, (status_v, catatan_v, now_str, pilih_id))
 
                 # Hapus pendaftar yang tidak memenuhi syarat
                 if status_v != "Terverifikasi" or int(row_sel["flag_gugur"]) != 0:
