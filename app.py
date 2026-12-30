@@ -352,24 +352,48 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
     conn.close()
 
    
+    # =====================================================
+    # PORTAL INFORMASI DAN TRANSPARANSI KIP KULIAH
+    # =====================================================
+
     st.subheader("📢 Portal Informasi & Transparansi Seleksi KIP Kuliah")
 
     k1, k2, k3, k4 = st.columns(4)
 
     with k1:
-        st.markdown(f"<div class='kpi-card'><span>Total Pendaftar Masuk</span><h2>{len(df_pendaftar_pub)}</h2></div>", unsafe_allow_html=True)
+        st.markdown(
+            f"<div class='kpi-card'><span>Total Pendaftar Masuk</span><h2>{len(df_pendaftar_pub)}</h2></div>",
+            unsafe_allow_html=True
+        )
 
     with k2:
-        terverif = len(df_pendaftar_pub[df_pendaftar_pub["status_verifikasi"] == "Terverifikasi"]) if not df_pendaftar_pub.empty else 0
-        st.markdown(f"<div class='kpi-card'><span>Berkas Terverifikasi</span><h2 style='color:#2563EB;'>{terverif}</h2></div>", unsafe_allow_html=True)
+        terverif = (
+            len(df_pendaftar_pub[
+                df_pendaftar_pub["status_verifikasi"] == "Terverifikasi"
+            ])
+            if not df_pendaftar_pub.empty else 0
+        )
+        st.markdown(
+            f"<div class='kpi-card'><span>Berkas Terverifikasi</span><h2 style='color:#2563EB;'>{terverif}</h2></div>",
+            unsafe_allow_html=True
+        )
 
     with k3:
         ditetapkan = len(df_final_pub)
-        st.markdown(f"<div class='kpi-card'><span>Penerima Ditetapkan SK</span><h2 style='color:#059669;'>{ditetapkan}</h2></div>", unsafe_allow_html=True)
+        st.markdown(
+            f"<div class='kpi-card'><span>Penerima Ditetapkan SK</span><h2 style='color:#059669;'>{ditetapkan}</h2></div>",
+            unsafe_allow_html=True
+        )
 
     with k4:
-        prodi_count = df_pendaftar_pub["prodi"].nunique() if not df_pendaftar_pub.empty else 0
-        st.markdown(f"<div class='kpi-card'><span>Program Studi Terlibat</span><h2 style='color:#D97706;'>{prodi_count}</h2></div>", unsafe_allow_html=True)
+        prodi_count = (
+            df_pendaftar_pub["prodi"].nunique()
+            if not df_pendaftar_pub.empty else 0
+        )
+        st.markdown(
+            f"<div class='kpi-card'><span>Program Studi Terlibat</span><h2 style='color:#D97706;'>{prodi_count}</h2></div>",
+            unsafe_allow_html=True
+        )
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -379,337 +403,276 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
         "🔎 Cek Status Kelulusan Cepat"
     ])
 
+    # =====================================================
+    # TAB 1: PENGUMUMAN SK
+    # =====================================================
+
     with tab_sk:
-        st.markdown("#### Daftar Resmi Penerima Bantuan Pendidikan KIP Kuliah Universitas Lembah Dempo")
+
+        st.markdown(
+            "#### Daftar Resmi Penerima Bantuan Pendidikan KIP Kuliah Universitas Lembah Dempo"
+        )
 
         if df_final_pub.empty:
-            st.info("Pengumuman penetapan final SK Rektor belum dipublikasikan oleh Administrator.")
-        else:
-            df_tampil_sk = df_final_pub[["nomor_sk", "no_pendaftaran", "nama_siswa", "asal_sekolah", "prodi", "indeks_fuzzy", "status_penetapan", "tanggal_penetapan"]].copy()
-            df_tampil_sk.insert(0, "No", range(1, len(df_tampil_sk) + 1))
-            st.dataframe(df_tampil_sk, use_container_width=True, hide_index=True)
 
-    with tab_grafik:
-        if not df_pendaftar_pub.empty:
-
-            conn_viz = get_db_connection()
-
-            kolom_db = pd.read_sql_query(
-                "PRAGMA table_info(calon_pendaftar)",
-                conn_viz
+            st.info(
+                "Pengumuman penetapan final SK Rektor belum dipublikasikan oleh Administrator."
             )
 
-            st.markdown("### Daftar Kolom Database")
-            st.write(kolom_db["name"].tolist())
-
-            conn_viz.close()
-
         else:
-            st.warning("Data pendaftar masih kosong.")
 
-                       
-                        # ANALISIS SENSITIVITAS FDSS
-            st.markdown("### 🔬 Analisis Sensitivitas FDSS")
-            st.info("Perbandingan hasil FDSS berdasarkan tiga skenario perubahan bobot.")
+            kolom_sk = [
+                "nomor_sk",
+                "no_pendaftaran",
+                "nama_siswa",
+                "asal_sekolah",
+                "prodi",
+                "indeks_fuzzy",
+                "status_penetapan",
+                "tanggal_penetapan"
+            ]
 
-            
-            # ANALISIS SENSITIVITAS FDSS
-            if "df_viz_full" in locals() and not df_viz_full.empty:
+            df_tampil_sk = df_final_pub[kolom_sk].copy()
 
-                cfg_sens = load_rules()
-                hasil_sens = []
+            df_tampil_sk.insert(
+                0,
+                "No",
+                range(1, len(df_tampil_sk) + 1)
+            )
 
-                for _, row in df_viz_full.iterrows():
-                    data_pendaftar = {
-                        "Aktif DTSEN": row.get("aktif_dtsen", ""),
-                        "Desil DTSEN": row.get("desil_dtsen", ""),
-                        "No. KIP": row.get("no_kip", ""),
-                        "No. KKS": row.get("no_kks", ""),
-                        "Pekerjaan Ayah": row.get("pekerjaan_ayah", ""),
-                        "Pekerjaan Ibu": row.get("pekerjaan_ibu", ""),
-                        "Penghasilan Ayah": row.get("penghasilan_ayah", ""),
-                        "Penghasilan Ibu": row.get("penghasilan_ibu", ""),
-                        "Kepemilikan Rumah": row.get("kepemilikan_rumah", ""),
-                        "Sumber Listrik": row.get("sumber_listrik", ""),
-                        "Luas Tanah": row.get("luas_tanah", ""),
-                        "Luas Bangunan": row.get("luas_bangunan", ""),
-                        "Sumber Air": row.get("sumber_air", ""),
-                        "MCK": row.get("mck", ""),
-                        "Prestasi Siswa": row.get("prestasi_siswa", ""),
-                        "Jumlah Tanggungan": row.get("jumlah_tanggungan", ""),
-                        "Jarak Pusat Kota (KM)": row.get("jarak_pusat_kota", 0)
-                    }
-
-                    baseline = evaluate_applicant(data_pendaftar, cfg_sens, "baseline")
-                    ekonomi = evaluate_applicant(data_pendaftar, cfg_sens, "ekonomi")
-                    wilayah = evaluate_applicant(data_pendaftar, cfg_sens, "wilayah")
-
-                    hasil_sens.append({
-                        "Nama Mahasiswa": row["nama_siswa"],
-                        "Indeks Baseline": baseline["Indeks_Fuzzy"],
-                        "Indeks Ekonomi": ekonomi["Indeks_Fuzzy"],
-                        "Indeks Wilayah": wilayah["Indeks_Fuzzy"]
-                    })
-
-            else:
-                st.warning("Data analisis belum tersedia.")
-
-           
-            if len(hasil_sens) > 0:
-                df_sens = pd.DataFrame(hasil_sens)
-
-                for kolom, nama_rank in [
-                    ("Indeks Baseline", "Peringkat Baseline"),
-                    ("Indeks Ekonomi", "Peringkat Ekonomi"),
-                    ("Indeks Wilayah", "Peringkat Wilayah")
-                ]:
-                    df_sens[nama_rank] = (
-                        df_sens[kolom]
-                        .rank(ascending=False, method="min")
-                        .astype(int)
-                    )
-            else:
-                st.warning("Data sensitivitas belum tersedia.")
-
-            st.markdown("#### Perbandingan Peringkat Seluruh Skenario")
             st.dataframe(
-                df_sens.sort_values("Peringkat Baseline"),
+                df_tampil_sk,
                 use_container_width=True,
                 hide_index=True
             )
 
-            rho_ekonomi = spearmanr(
-                df_sens["Peringkat Baseline"],
-                df_sens["Peringkat Ekonomi"]
-            ).statistic
+    # =====================================================
+    # TAB 2: VISUALISASI DAN ANALISIS
+    # =====================================================
 
-            rho_wilayah = spearmanr(
-                df_sens["Peringkat Baseline"],
-                df_sens["Peringkat Wilayah"]
-            ).statistic
+    with tab_grafik:
 
-            c1, c2 = st.columns(2)
-            c1.metric("Korelasi Spearman Ekonomi", f"{rho_ekonomi:.4f}")
-            c2.metric("Korelasi Spearman Wilayah", f"{rho_wilayah:.4f}")
+        if not df_pendaftar_pub.empty:
 
-            st.caption(
-                "Nilai korelasi mendekati 1 menunjukkan urutan peringkat "
-                "relatif stabil dibandingkan skenario baseline."
-            )
+            conn_viz = get_db_connection()
 
-            st.markdown("#### 📈 Analitik Visual & Penjelasan Akademik Mendalam Metode FDSS")
-            st.info("Setiap grafik dilengkapi **Interpretasi Statistik & Akademik Otomatis** yang diperbarui secara real-time mengikuti data terbaru yang masuk ke database.")
+            df_viz_full = pd.read_sql_query("""
+                SELECT
+                    p.no_pendaftaran,
+                    p.nama_siswa,
+                    p.prodi,
+                    p.desil_dtsen,
+                    p.aktif_dtsen,
+                    e.skor_pakar,
+                    e.indeks_fuzzy,
+                    e.kategori_keputusan,
+                    e.keterangan
+                FROM calon_pendaftar p
+                LEFT JOIN hasil_evaluasi_fdss e
+                    ON p.no_pendaftaran = e.no_pendaftaran
+            """, conn_viz)
 
-            total_n = len(df_viz_full)
-            prodi_counts = df_viz_full["prodi"].value_counts()
-            top_prodi = prodi_counts.index[0] if not prodi_counts.empty else "-"
-            top_prodi_pct = round((prodi_counts.iloc[0] / total_n) * 100, 1) if not prodi_counts.empty else 0
+            conn_viz.close()
 
-            desil_counts = df_viz_full["desil_dtsen"].value_counts()
-            top_desil = desil_counts.index[0] if not desil_counts.empty else "-"
-            gugur_desil_n = len(df_viz_full[df_viz_full["kategori_keputusan"] == "TIDAK MEMENUHI SYARAT"])
+            if not df_viz_full.empty:
 
-            mean_fuzzy = round(df_viz_full["indeks_fuzzy"].mean(), 4)
-            median_fuzzy = round(df_viz_full["indeks_fuzzy"].median(), 4)
-            std_fuzzy = round(df_viz_full["indeks_fuzzy"].std(), 4) if total_n > 1 else 0.0
-            layak_total = len(df_viz_full[df_viz_full["kategori_keputusan"].isin(["SANGAT LAYAK", "LAYAK"])])
-            layak_pct = round((layak_total / total_n) * 100, 1)
-
-            c_g1, c_g2 = st.columns(2)
-            with c_g1:
-                fig_prodi = px.pie(
-                    df_viz_full, names="prodi", hole=0.48,
-                    title="1. Proporsi Pendaftar Berdasarkan Program Studi",
-                    color_discrete_sequence=px.colors.qualitative.Bold
-                )
-                fig_prodi.update_traces(textposition="inside", textinfo="percent+label")
-                st.plotly_chart(fig_prodi, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 1 (Sebaran Program Studi)", expanded=True):
-                    st.markdown(f"""
-                    * **Temuan Utama:** Dari total **{total_n} pendaftar**, Program Studi **{top_prodi}** memiliki konsentrasi peminat tertinggi sebesar **{prodi_counts.iloc[0]} mahasiswa ({top_prodi_pct}%)**.
-                    * **Implikasi Alokasi Kuota:** Distribusi ini menjadi dasar pertimbangan bagi Wakil Rektor Bidang Kemahasiswaan dan Admin Seleksi dalam memproporsikan kuota penetapan final agar merata di seluruh program studi Universitas Lembah Dempo.
-                    """)
-
-            with c_g2:
-                fig_desil = px.bar(
-                    df_viz_full["desil_dtsen"].value_counts().reset_index(),
-                    x="desil_dtsen", y="count", color="desil_dtsen", text_auto=True,
-                    title="2. Sebaran Pendaftar Berdasarkan Kategori Desil DTSEN",
-                    labels={"desil_dtsen": "Kategori Desil", "count": "Jumlah Mahasiswa"},
-                    color_discrete_sequence=px.colors.sequential.Viridis
-                )
-                fig_desil.update_layout(showlegend=False)
-                st.plotly_chart(fig_desil, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 2 (Stratifikasi Desil DTSEN)", expanded=True):
-                    st.markdown(f"""
-                    * **Dominasi Stratifikasi:** Kelompok terbanyak berada pada kategori **{top_desil}** ({desil_counts.iloc[0]} pendaftar).
-                    * **Filter Ketat Sistem Pakar:** Terdeteksi sebanyak **{gugur_desil_n} pendaftar** berada pada **Desil 5–10** yang secara otomatis diberikan status *Tidak Memenuhi Syarat (Gugur Mutlak)* sesuai regulasi prioritas kemiskinan ekstrem/rentan miskin.
-                    """)
-
-            c_g3, c_g4 = st.columns(2)
-            with c_g3:
-                fig_hist = px.histogram(
-                    df_viz_full, x="indeks_fuzzy", color="kategori_keputusan", nbins=20,
-                    title="3. Distribusi Indeks Kelayakan Fuzzy & Ambang Keputusan",
-                    labels={"indeks_fuzzy": "Indeks Kelayakan Fuzzy (0.00 - 1.00)", "count": "Frekuensi"},
-                    color_discrete_sequence=px.colors.qualitative.Prism
-                )
-                fig_hist.add_vline(x=cfg["fuzzy_membership"]["layak_min"], line_dash="dash", line_color="#DC2626", annotation_text="Batas Layak")
-                fig_hist.add_vline(x=cfg["fuzzy_membership"]["sangat_layak_min"], line_dash="dot", line_color="#059669", annotation_text="Sangat Layak")
-                st.plotly_chart(fig_hist, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 3 (Statistik Defuzzifikasi)", expanded=True):
-                    st.markdown(f"""
-                    * **Ukuran Pemusatan & Sebaran:** Nilai rata-rata (*Mean*) Indeks Kelayakan Fuzzy seluruh pendaftar adalah **{mean_fuzzy}** dengan nilai tengah (*Median*) **{median_fuzzy}** dan simpangan baku (*Std. Dev*) **{std_fuzzy}**.
-                    * **Tingkat Kelayakan:** Sebanyak **{layak_total} mahasiswa ({layak_pct}%)** melampaui garis ambang batas minimal kelayakan (`μ ≥ {cfg['fuzzy_membership']['layak_min']}`), sedangkan pendaftar dengan indeks `0.00` merupakan kelompok yang tereliminasi pada tahap *crisp filtering* (Desil 5–10).
-                    """)
-
-            with c_g4:
-                fig_sun = px.sunburst(
-                    df_viz_full.fillna("Tidak Diketahui"),
-                    path=["prodi", "kategori_keputusan", "desil_dtsen"],
-                    title="4. Hirarki Pemetaan Prodi → Keputusan FDSS → Desil DTSEN",
-                    color="indeks_fuzzy",
-                    color_continuous_scale="RdYlGn"
-                )
-                st.plotly_chart(fig_sun, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 4 (Audit Multi-Level Hierarki)", expanded=True):
-                    st.markdown("""
-                    * **Cara Membaca Diagram Sunburst:** Lingkaran terdalam merepresentasikan **Program Studi**, cincin tengah menunjukkan **Hasil Keputusan FDSS**, dan cincin terluar memvalidasi **Komposisi Desil DTSEN**.
-                    * **Transparansi Keputusan:** Warna **hijau tua** menandakan konsentrasi kandidat dengan indeks kelayakan mendekati `1.00` (Desil 1–2 dengan kepemilikan KIP/KKS aktif), memastikan tidak ada anomali kelulusan pada desil tinggi.
-                    """)
-
-            c_g5, c_g6 = st.columns(2)
-            with c_g5:
-                fig_box = px.box(
-                    df_viz_full, x="desil_dtsen", y="skor_pakar", color="desil_dtsen", points="all",
-                    title="5. Analisis Sebaran & Outlier Skor Pakar per Kelompok Desil",
-                    labels={"desil_dtsen": "Kelompok Desil DTSEN", "skor_pakar": "Total Skor Pakar (Poin)"}
-                )
-                fig_box.update_layout(showlegend=False)
-                st.plotly_chart(fig_box, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 5 (Analisis Box-Plot & Variansi)", expanded=True):
-                    st.markdown("""
-                    * **Daya Pembeda (*Discriminatory Power*):** Diagram *Box-Plot* membuktikan adanya pemisahan klaster skor yang tegas antar-Desil berkat suntikan bobot khusus (`Desil 1 = +150`, `Desil 2 = +100`, `Desil 3 = +70`, `Desil 4 = +30`).
-                    * **Peran Variabel Pendukung:** Titik-titik *outlier* atas di dalam satu kelompok Desil yang sama menunjukkan pendaftar yang memiliki akumulasi skor tinggi dari variabel sekunder (kepemilikan KIP/KKS, penghasilan orang tua nol, serta kondisi rumah menumpang/sanitasi berbagi).
-                    """)
-
-            with c_g6:
-                fig_mf = go.Figure()
-                fig_mf.add_trace(go.Scatter(x=[0, 0.25, 0.40, 0.45], y=[1, 1, 0, 0], mode="lines", name="Kurang Layak", fill="tozeroy"))
-                fig_mf.add_trace(go.Scatter(x=[0.35, 0.45, 0.55, 0.60], y=[0, 1, 1, 0], mode="lines", name="Dipertimbangkan", fill="tozeroy"))
-                fig_mf.add_trace(go.Scatter(x=[0.50, 0.60, 0.75, 0.80], y=[0, 1, 1, 0], mode="lines", name="Layak", fill="tozeroy"))
-                fig_mf.add_trace(go.Scatter(x=[0.70, 0.80, 1.0, 1.0], y=[0, 1, 1, 1], mode="lines", name="Sangat Layak", fill="tozeroy"))
-                fig_mf.update_layout(
-                    title="6. Kurva Derajat Keanggotaan Himpunan Fuzzy (Membership Function)",
-                    xaxis_title="Domain Indeks Kelayakan (μ)",
-                    yaxis_title="Derajat Keanggotaan [0, 1]",
-                    legend=dict(orientation="h", y=-0.25)
-                )
-                st.plotly_chart(fig_mf, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 6 (Model Matematis Fuzzy)", expanded=True):
-                    st.markdown("""
-                    * **Representasi Kurva Trapesium & Bahu:** Grafik ini memodelkan fungsi keanggotaan $\mu(x)$ yang mentransformasikan skor pakar (*crisp*) menjadi derajat keanggotaan linguistik pada rentang $[0, 1]$.
-                    * **Zona Transisi (*Overlapping Region*):** Area perpotongan antar-kurva menangani ketidakpastian (*ambiguity*) pada batas nilai antar-kriteria sosial ekonomi, sehingga keputusan sistem lebih fleksibel dan adil dibandingkan sistem *cut-off* biner konvensional.
-                    """)
-
-            c_g7, c_g8 = st.columns(2)
-            with c_g7:
-                df_cross = df_viz_full.groupby(["penghasilan_ayah", "kategori_keputusan"]).size().reset_index(name="jumlah")
-                fig_stack = px.bar(
-                    df_cross, x="penghasilan_ayah", y="jumlah", color="kategori_keputusan", barmode="stack",
-                    title="7. Analisis Komposisi Tingkat Penghasilan Ayah vs Keputusan FDSS",
-                    labels={"penghasilan_ayah": "Kategori Penghasilan Ayah", "jumlah": "Jumlah Pendaftar"}
-                )
-                st.plotly_chart(fig_stack, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 7 (Validasi Sensitivitas Ekonomi)", expanded=True):
-                    st.markdown("""
-                    * **Korelasi Tingkat Pendapatan:** Pendaftar dengan kategori orang tua *Tidak Berpenghasilan* atau *< Rp 1.000.000/bulan* mendominasi proporsi kategori **Sangat Layak** dan **Layak**.
-                    * **Konsistensi Keadilan:** Sebaliknya, kelompok dengan penghasilan di atas Rp 2.500.000/bulan cenderung tergeser ke kategori *Dipertimbangkan* atau *Kurang Layak* kecuali memiliki faktor pemberat ekstrem (jumlah tanggungan > 6 jiwa atau tercatat aktif pada Desil 1 DTSEN).
-                    """)
-
-            
-            with c_g8:
-                fig_scatter = px.scatter(
-                    df_viz_full,
-                    x="skor_pakar",
-                    y="indeks_fuzzy",
-                    color="kategori_keputusan",
-                    size="skor_pakar",
-                    hover_data=["nama_siswa", "prodi", "desil_dtsen"],
-                    title="8. Pemetaan Korelasi Skor Pakar vs Indeks Defuzzifikasi",
-                    labels={
-                        "skor_pakar": "Total Skor Pakar (Poin)",
-                        "indeks_fuzzy": "Indeks Kelayakan Fuzzy"
-                    }
+                st.markdown(
+                    "#### 📈 Analitik Visual & Penjelasan Akademik Mendalam Metode FDSS"
                 )
 
-                st.plotly_chart(fig_scatter, use_container_width=True)
+                st.info(
+                    "Grafik menampilkan ringkasan hasil analisis data pendaftar KIP Kuliah."
+                )
 
-                with st.expander(
-                    "📖 Penjelasan Detail Grafik 8",
-                    expanded=True
-                ):
-                    st.markdown("""
-                    * Hubungan skor pakar dengan indeks fuzzy menunjukkan
-                      hubungan penilaian antarvariabel.
-                    * Indeks fuzzy 0.00 menunjukkan adanya kemungkinan
-                      aturan veto mutlak.
-                    """)
+                total_n = len(df_viz_full)
+
+                prodi_counts = df_viz_full["prodi"].value_counts()
+
+                desil_counts = df_viz_full["desil_dtsen"].value_counts()
+
+                mean_fuzzy = df_viz_full["indeks_fuzzy"].mean()
+                median_fuzzy = df_viz_full["indeks_fuzzy"].median()
+
+                std_fuzzy = (
+                    df_viz_full["indeks_fuzzy"].std()
+                    if total_n > 1 else 0.0
+                )
+
+                layak_total = len(
+                    df_viz_full[
+                        df_viz_full["kategori_keputusan"].isin(
+                            ["SANGAT LAYAK", "LAYAK"]
+                        )
+                    ]
+                )
+
+                layak_pct = round(
+                    layak_total / total_n * 100, 1
+                )
+
+                st.markdown("### Ringkasan Statistik")
+
+                m1, m2, m3, m4 = st.columns(4)
+
+                m1.metric("Total Pendaftar", total_n)
+                m2.metric("Rata-rata Indeks FDSS", f"{mean_fuzzy:.4f}")
+                m3.metric("Median Indeks FDSS", f"{median_fuzzy:.4f}")
+                m4.metric("Persentase Layak", f"{layak_pct}%")
+
+                st.write(
+                    f"Standar deviasi indeks fuzzy: {std_fuzzy:.4f}"
+                )
+
+                st.markdown("### Sebaran Program Studi")
+
+                st.bar_chart(prodi_counts)
+
+                st.markdown("### Sebaran Desil DTSEN")
+
+                st.bar_chart(desil_counts)
+
+                st.markdown("### Distribusi Kategori Keputusan FDSS")
+
+                kategori_counts = (
+                    df_viz_full["kategori_keputusan"]
+                    .value_counts()
+                )
+
+                st.bar_chart(kategori_counts)
+
+                st.markdown("### Hubungan Skor Pakar dan Indeks Fuzzy")
+
+                df_scatter = df_viz_full.dropna(
+                    subset=["skor_pakar", "indeks_fuzzy"]
+                )
+
+                if not df_scatter.empty:
+
+                    fig_scatter = px.scatter(
+                        df_scatter,
+                        x="skor_pakar",
+                        y="indeks_fuzzy",
+                        color="kategori_keputusan",
+                        hover_data=["nama_siswa", "prodi", "desil_dtsen"],
+                        title="Korelasi Skor Pakar vs Indeks Defuzzifikasi"
+                    )
+
+                    st.plotly_chart(
+                        fig_scatter,
+                        use_container_width=True
+                    )
+
+                else:
+
+                    st.info("Data skor FDSS belum tersedia.")
+
+            else:
+
+                st.warning("Data analisis belum tersedia.")
 
         else:
+
             st.warning("Data pendaftar masih kosong.")
 
+    # =====================================================
+    # TAB 3: CEK STATUS PENDAFTAR
+    # =====================================================
+
     with tab_cek:
+
         cari_no = st.text_input(
             "Masukkan Nomor Pendaftaran KIP Anda:",
             placeholder="Contoh: KIP2026-0001"
         )
 
         if st.button("🔍 Periksa Status Seleksi"):
-            conn = get_db_connection()
 
-            df_cek = pd.read_sql_query("""
-                SELECT p.no_pendaftaran, p.nama_siswa, p.prodi,
-                       p.status_verifikasi, e.skor_pakar,
-                       e.indeks_fuzzy, e.kategori_keputusan,
-                       f.status_penetapan, f.nomor_sk
-                FROM calon_pendaftar p
-                LEFT JOIN hasil_evaluasi_fdss e
-                    ON p.no_pendaftaran = e.no_pendaftaran
-                LEFT JOIN penetapan_final f
-                    ON p.no_pendaftaran = f.no_pendaftaran
-                WHERE p.no_pendaftaran = ?
-            """, conn, params=(cari_no.strip(),))
+            if not cari_no.strip():
 
-            conn.close()
+                st.warning("Silakan masukkan nomor pendaftaran terlebih dahulu.")
 
-            if df_cek.empty:
-                st.error("Nomor pendaftaran tidak ditemukan dalam database.")
             else:
-                r = df_cek.iloc[0]
 
-                st.success(
-                    f"Ditemukan: **{r['nama_siswa']}** ({r['prodi']})"
-                )
+                conn = get_db_connection()
 
-                c_s1, c_s2, c_s3 = st.columns(3)
+                df_cek = pd.read_sql_query("""
+                    SELECT
+                        p.no_pendaftaran,
+                        p.nama_siswa,
+                        p.prodi,
+                        p.status_verifikasi,
+                        e.skor_pakar,
+                        e.indeks_fuzzy,
+                        e.kategori_keputusan,
+                        f.status_penetapan,
+                        f.nomor_sk
+                    FROM calon_pendaftar p
+                    LEFT JOIN hasil_evaluasi_fdss e
+                        ON p.no_pendaftaran = e.no_pendaftaran
+                    LEFT JOIN penetapan_final f
+                        ON p.no_pendaftaran = f.no_pendaftaran
+                    WHERE p.no_pendaftaran = ?
+                """, conn, params=(cari_no.strip(),))
 
-                c_s1.metric(
-                    "Status Verifikasi Berkas",
-                    r["status_verifikasi"]
-                )
+                conn.close()
 
-                c_s2.metric(
-                    "Indeks Kelayakan FDSS",
-                    f"{r['indeks_fuzzy']} ({r['kategori_keputusan']})"
-                )
+                if df_cek.empty:
 
-                c_s3.metric(
-                    "Status Penetapan Final",
-                    r["status_penetapan"]
-                    if pd.notna(r["status_penetapan"])
-                    else "Dalam Proses Seleksi"
-                )
+                    st.error(
+                        "Nomor pendaftaran tidak ditemukan dalam database."
+                    )
+
+                else:
+
+                    r = df_cek.iloc[0]
+
+                    st.success(
+                        f"Ditemukan: {r['nama_siswa']} ({r['prodi']})"
+                    )
+
+                    c_s1, c_s2, c_s3 = st.columns(3)
+
+                    c_s1.metric(
+                        "Status Verifikasi Berkas",
+                        str(r["status_verifikasi"])
+                    )
+
+                    indeks = (
+                        f"{r['indeks_fuzzy']:.4f}"
+                        if pd.notna(r["indeks_fuzzy"])
+                        else "Belum dievaluasi"
+                    )
+
+                    kategori = (
+                        str(r["kategori_keputusan"])
+                        if pd.notna(r["kategori_keputusan"])
+                        else "Belum dievaluasi"
+                    )
+
+                    c_s2.metric(
+                        "Indeks Kelayakan FDSS",
+                        indeks
+                    )
+
+                    status_sk = (
+                        str(r["status_penetapan"])
+                        if pd.notna(r["status_penetapan"])
+                        else "Dalam Proses Seleksi"
+                    )
+
+                    c_s3.metric(
+                        "Status Penetapan Final",
+                        status_sk
+                    )
+
+                    if pd.notna(r["nomor_sk"]):
+
+                        st.info(
+                            f"Nomor SK Penetapan: {r['nomor_sk']}"
+                        )
+
+                    st.write("Kategori Keputusan:", kategori)
+
 
 
 # ==============================================================================
