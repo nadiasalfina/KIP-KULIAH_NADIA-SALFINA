@@ -351,29 +351,37 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
     df_final_pub = pd.read_sql_query("SELECT * FROM penetapan_final ORDER BY indeks_fuzzy DESC", conn)
     conn.close()
 
+   
     st.subheader("📢 Portal Informasi & Transparansi Seleksi KIP Kuliah")
+
     k1, k2, k3, k4 = st.columns(4)
+
     with k1:
         st.markdown(f"<div class='kpi-card'><span>Total Pendaftar Masuk</span><h2>{len(df_pendaftar_pub)}</h2></div>", unsafe_allow_html=True)
+
     with k2:
         terverif = len(df_pendaftar_pub[df_pendaftar_pub["status_verifikasi"] == "Terverifikasi"]) if not df_pendaftar_pub.empty else 0
         st.markdown(f"<div class='kpi-card'><span>Berkas Terverifikasi</span><h2 style='color:#2563EB;'>{terverif}</h2></div>", unsafe_allow_html=True)
+
     with k3:
         ditetapkan = len(df_final_pub)
         st.markdown(f"<div class='kpi-card'><span>Penerima Ditetapkan SK</span><h2 style='color:#059669;'>{ditetapkan}</h2></div>", unsafe_allow_html=True)
+
     with k4:
         prodi_count = df_pendaftar_pub["prodi"].nunique() if not df_pendaftar_pub.empty else 0
         st.markdown(f"<div class='kpi-card'><span>Program Studi Terlibat</span><h2 style='color:#D97706;'>{prodi_count}</h2></div>", unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
+
     tab_sk, tab_grafik, tab_cek = st.tabs([
         "🏆 Pengumuman Hasil Penetapan Final (SK)",
         "📊 Visualisasi & Penjelasan Detail Analisis Data",
         "🔎 Cek Status Kelulusan Cepat"
     ])
 
-  with tab_sk:
+    with tab_sk:
         st.markdown("#### Daftar Resmi Penerima Bantuan Pendidikan KIP Kuliah Universitas Lembah Dempo")
+
         if df_final_pub.empty:
             st.info("Pengumuman penetapan final SK Rektor belum dipublikasikan oleh Administrator.")
         else:
@@ -394,6 +402,7 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             st.write(kolom_db["name"].tolist())
 
             conn_viz.close()
+            
                 SELECT
                     p.no_pendaftaran,
                     p.nama_siswa,
