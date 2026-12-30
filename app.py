@@ -813,47 +813,54 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 conn = get_db_connection()
                 conn.execute("UPDATE calon_pendaftar SET status_verifikasi = ?, catatan_operator = ?, updated_at = ? WHERE no_pendaftaran = ?",
-                             (status_v, catatan_v, now_str, pilih_id))
+                             (status_v, catatan_v, now_str, pilih_id)
+                             
 
-                # Hapus hanya pendaftar yang sedang diproses
-                # jika tidak memenuhi syarat verifikasi
-            if status_v != "Terverifikasi" or int(row_sel["flag_gugur"]) != 0:
-                conn.execute(
-                "DELETE FROM calon_penerima WHERE no_pendaftaran = ?",
-                (pilih_id,)
-             )
+                # Hapus pendaftar yang tidak memenuhi syarat
+                if status_v != "Terverifikasi" or int(row_sel["flag_gugur"]) != 0:
+                    conn.execute(
+                        "DELETE FROM calon_penerima WHERE no_pendaftaran = ?",
+                        (pilih_id,)
+                    )
 
-                # Sinkronisasi seluruh pendaftar yang sudah terverifikasi
-            for _, kandidat in df_all_op.iterrows():
+                # Sinkronisasi seluruh pendaftar terverifikasi
+                for _, kandidat in df_all_op.iterrows():
 
-                status_db = conn.execute(
-                "SELECT status_verifikasi FROM calon_pendaftar WHERE no_pendaftaran = ?",
-                 (kandidat["no_pendaftaran"],)
-            ).fetchone()
+                    status_db = conn.execute(
+                        """
+                        SELECT status_verifikasi
+                        FROM calon_pendaftar
+                        WHERE no_pendaftaran = ?
+                        """,
+                        (kandidat["no_pendaftaran"],)
+                    ).fetchone()
 
-            if (
-                status_db
-            and status_db[0] == "Terverifikasi"
-            and int(kandidat["flag_gugur"]) == 0
-    ):
-                conn.execute("""
-            INSERT OR REPLACE INTO calon_penerima (
-                no_pendaftaran, nama_siswa, prodi, indeks_fuzzy,
-                peringkat_prodi, diverifikasi_oleh,
-                tanggal_nominasi, status_rekomendasi
-            ) VALUES (?, ?, ?, ?, 1, ?, ?, 'Direkomendasikan')
-        """, (
-            kandidat["no_pendaftaran"],
-            kandidat["nama_siswa"],
-            kandidat["prodi"],
-            float(kandidat["indeks_fuzzy"]),
-            st.session_state.username,
-            now_str
-        ))
+                    if (
+                        status_db
+                        and status_db[0] == "Terverifikasi"
+                        and int(kandidat["flag_gugur"]) == 0
+                    ):
+                        conn.execute("""
+                            INSERT OR REPLACE INTO calon_penerima (
+                                no_pendaftaran, nama_siswa, prodi,
+                                indeks_fuzzy, peringkat_prodi,
+                                diverifikasi_oleh, tanggal_nominasi,
+                                status_rekomendasi
+                            ) VALUES (?, ?, ?, ?, 1, ?, ?, 'Direkomendasikan')
+                        """, (
+                            kandidat["no_pendaftaran"],
+                            kandidat["nama_siswa"],
+                            kandidat["prodi"],
+                            float(kandidat["indeks_fuzzy"]),
+                            st.session_state.username,
+                            now_str
+                        ))
+
                 conn.commit()
                 conn.close()
+
                 st.success(
-                    f"Status verifikasi untuk {pilih_id} berhasil diperbarui secara real-time!"
+                    f"Status verifikasi untuk {pilih_id} berhasil diperbarui!"
                 )
                 st.rerun()
     with tab_op2:
