@@ -627,46 +627,89 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
                     * **Konsistensi Keadilan:** Sebaliknya, kelompok dengan penghasilan di atas Rp 2.500.000/bulan cenderung tergeser ke kategori *Dipertimbangkan* atau *Kurang Layak* kecuali memiliki faktor pemberat ekstrem (jumlah tanggungan > 6 jiwa atau tercatat aktif pada Desil 1 DTSEN).
                     """)
 
+            
             with c_g8:
                 fig_scatter = px.scatter(
-                    df_viz_full, x="skor_pakar", y="indeks_fuzzy", color="kategori_keputusan",
-                    size="skor_pakar", hover_data=["nama_siswa", "prodi", "desil_dtsen"],
-                    title="8. Pemetaan Korelasi Skor Pakar (Crisp) vs Indeks Defuzzifikasi",
-                    labels={"skor_pakar": "Total Skor Pakar (Poin)", "indeks_fuzzy": "Indeks Kelayakan Fuzzy"}
+                    df_viz_full,
+                    x="skor_pakar",
+                    y="indeks_fuzzy",
+                    color="kategori_keputusan",
+                    size="skor_pakar",
+                    hover_data=["nama_siswa", "prodi", "desil_dtsen"],
+                    title="8. Pemetaan Korelasi Skor Pakar vs Indeks Defuzzifikasi",
+                    labels={
+                        "skor_pakar": "Total Skor Pakar (Poin)",
+                        "indeks_fuzzy": "Indeks Kelayakan Fuzzy"
+                    }
                 )
+
                 st.plotly_chart(fig_scatter, use_container_width=True)
-                with st.expander("📖 Penjelasan Detail Grafik 8 (Verifikasi Linieritas & Veto Rule)", expanded=True):
+
+                with st.expander(
+                    "📖 Penjelasan Detail Grafik 8",
+                    expanded=True
+                ):
                     st.markdown("""
-                    * **Hubungan Monotonik Positif:** Untuk seluruh kandidat yang lolos validasi Desil (Desil 1–4), kenaikan total *Skor Pakar* berbanding lurus secara linier terhadap peningkatan *Indeks Kelayakan Fuzzy*.
-                    * **Deteksi Anomali Veto Rule:** Titik-titik yang berada pada sumbu dasar (`Indeks Fuzzy = 0.00`) meskipun memiliki *Skor Pakar* di atas 200 poin merupakan bukti bekerjanya **Aturan Veto Mutlak** terhadap pendaftar Desil 5–10.
+                    * Hubungan skor pakar dengan indeks fuzzy menunjukkan
+                      hubungan penilaian antarvariabel.
+                    * Indeks fuzzy 0.00 menunjukkan adanya kemungkinan
+                      aturan veto mutlak.
                     """)
+
         else:
             st.warning("Data pendaftar masih kosong.")
 
     with tab_cek:
-        cari_no = st.text_input("Masukkan Nomor Pendaftaran KIP Anda:", placeholder="Contoh: KIP2026-0001")
+        cari_no = st.text_input(
+            "Masukkan Nomor Pendaftaran KIP Anda:",
+            placeholder="Contoh: KIP2026-0001"
+        )
+
         if st.button("🔍 Periksa Status Seleksi"):
             conn = get_db_connection()
+
             df_cek = pd.read_sql_query("""
-                SELECT p.no_pendaftaran, p.nama_siswa, p.prodi, p.status_verifikasi,
-                       e.skor_pakar, e.indeks_fuzzy, e.kategori_keputusan,
+                SELECT p.no_pendaftaran, p.nama_siswa, p.prodi,
+                       p.status_verifikasi, e.skor_pakar,
+                       e.indeks_fuzzy, e.kategori_keputusan,
                        f.status_penetapan, f.nomor_sk
                 FROM calon_pendaftar p
-                LEFT JOIN hasil_evaluasi_fdss e ON p.no_pendaftaran = e.no_pendaftaran
-                LEFT JOIN penetapan_final f ON p.no_pendaftaran = f.no_pendaftaran
+                LEFT JOIN hasil_evaluasi_fdss e
+                    ON p.no_pendaftaran = e.no_pendaftaran
+                LEFT JOIN penetapan_final f
+                    ON p.no_pendaftaran = f.no_pendaftaran
                 WHERE p.no_pendaftaran = ?
             """, conn, params=(cari_no.strip(),))
+
             conn.close()
 
             if df_cek.empty:
                 st.error("Nomor pendaftaran tidak ditemukan dalam database.")
             else:
                 r = df_cek.iloc[0]
-                st.success(f"Ditemukan: **{r['nama_siswa']}** ({r['prodi']})")
+
+                st.success(
+                    f"Ditemukan: **{r['nama_siswa']}** ({r['prodi']})"
+                )
+
                 c_s1, c_s2, c_s3 = st.columns(3)
-                c_s1.metric("Status Verifikasi Berkas", r["status_verifikasi"])
-                c_s2.metric("Indeks Kelayakan FDSS", f"{r['indeks_fuzzy']} ({r['kategori_keputusan']})")
-                c_s3.metric("Status Penetapan Final", r["status_penetapan"] if pd.notna(r["status_penetapan"]) else "Dalam Proses Seleksi")
+
+                c_s1.metric(
+                    "Status Verifikasi Berkas",
+                    r["status_verifikasi"]
+                )
+
+                c_s2.metric(
+                    "Indeks Kelayakan FDSS",
+                    f"{r['indeks_fuzzy']} ({r['kategori_keputusan']})"
+                )
+
+                c_s3.metric(
+                    "Status Penetapan Final",
+                    r["status_penetapan"]
+                    if pd.notna(r["status_penetapan"])
+                    else "Dalam Proses Seleksi"
+                )
 
 
 # ==============================================================================
