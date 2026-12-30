@@ -244,6 +244,23 @@ def evaluate_applicant(row, cfg, scenario="baseline"):
         detail["Jarak Pusat Kota"] = nilai_lama * 2.00
         skor += detail["Jarak Pusat Kota"] - nilai_lama   
     
+    # ANALISIS SENSITIVITAS FDSS
+    if scenario == "ekonomi":
+        for kunci, faktor in [
+            ("Pekerjaan Ortu", 1.50),
+            ("Penghasilan Ortu", 1.50),
+            ("No. KIP", 0.70),
+            ("No. KKS", 0.70)
+        ]:
+            nilai_lama = detail[kunci]
+            detail[kunci] = nilai_lama * faktor
+            skor += detail[kunci] - nilai_lama
+
+    elif scenario == "wilayah":
+        nilai_lama = detail["Jarak Pusat Kota"]
+        detail["Jarak Pusat Kota"] = nilai_lama * 2.00
+        skor += detail["Jarak Pusat Kota"] - nilai_lama
+
     if gagal_mutlak:
         indeks_fuzzy = 0.0
         kategori_fdss = "TIDAK MEMENUHI SYARAT"
