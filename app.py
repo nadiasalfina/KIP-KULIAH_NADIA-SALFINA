@@ -384,7 +384,17 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
         if not df_pendaftar_pub.empty:
             conn_viz = get_db_connection()
 
-            df_viz_full = pd.read_sql_query("""
+                       conn_viz = get_db_connection()
+
+            kolom_db = pd.read_sql_query(
+                "PRAGMA table_info(calon_pendaftar)",
+                conn_viz
+            )
+
+            st.write("Kolom database calon_pendaftar:")
+            st.write(kolom_db["name"].tolist())
+
+            conn_viz.close()
                 SELECT
                     p.no_pendaftaran,
                     p.nama_siswa,
