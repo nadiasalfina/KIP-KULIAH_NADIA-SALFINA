@@ -1062,25 +1062,18 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             "Unggah File Excel Pendaftar (.xlsx)",
             type=["xlsx"],
             key="upload_excel_pendaftar"
-        )
-
+        ) 
         
         if up_file is not None:
             if st.button("🚀 Proses & Simpan Massal ke Database"):
 
                 df_u = pd.read_excel(up_file)
-               
+
                 df_u.columns = df_u.columns.astype(str).str.strip()
 
                 st.write("Nama kolom Excel:", df_u.columns.tolist())
                 st.write("Jumlah data Excel:", len(df_u))
 
-
-                st.write("Jumlah data Excel:", len(df_u))
-                st.write(
-                    "Jumlah nomor pendaftaran unik:",
-                    df_u["No_Pendaftaran"].nunique()
-                )
 
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
