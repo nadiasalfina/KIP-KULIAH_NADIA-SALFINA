@@ -826,6 +826,7 @@ elif selected_portal == "🎓 Portal Calon Pendaftar KIP":
                 ph_ayah = st.selectbox("Tingkat Penghasilan Ayah", ph_opts)
                 ph_ibu = st.selectbox("Tingkat Penghasilan Ibu", ph_opts)
                 tanggungan_s = st.selectbox("Jumlah Tanggungan", [">6", "5", "4", "3", "2", "1"])
+            
                 prestasi_s = st.selectbox("Prestasi Siswa", ["Tingkat Nasional", "Tingkat Provinsi", "Tingkat Kabupaten/Kota", "Tingkat Sekolah", "Tidak Ada Prestasi"])
 
             with c3:
@@ -1026,14 +1027,12 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                 )
                 st.rerun()
    
-    with tab_op2:
-        
-        
+    with tab_op2:   
         st.subheader("💾 Cadangan Database")
         st.warning("Unduh cadangan sebelum melakukan perbaikan data.")
 
         if st.button("Buat Cadangan Database"):
-        backup_database()
+           backup_database()
     
         conn = get_db_connection()
 
