@@ -1006,7 +1006,7 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             cur.execute("SELECT COUNT(*) FROM calon_pendaftar")
             base_idx = cur.fetchone()[0]
 
-                        for i, r in df_u.iterrows():
+            for i, r in df_u.iterrows():
 
                 no_p = str(
                     r.get(
