@@ -997,6 +997,23 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                 )
                 st.rerun()
     with tab_op2:
+        # PEMERIKSAAN JUMLAH DATA DATABASE
+        conn_cek = get_db_connection()
+
+        jumlah_data = pd.read_sql_query(
+            "SELECT COUNT(*) AS total FROM calon_pendaftar",
+            conn_cek
+        )
+
+        jumlah_nomor = pd.read_sql_query(
+            "SELECT COUNT(DISTINCT no_pendaftaran) AS total_unik FROM calon_pendaftar",
+            conn_cek
+        )
+
+        conn_cek.close()
+
+        st.info(f"Total data dalam database: {jumlah_data.iloc[0]['total']}")
+        st.info(f"Nomor pendaftaran unik: {jumlah_nomor.iloc[0]['total_unik']}")
         up_file = st.file_uploader("Unggah File Excel Pendaftar (.xlsx)", type=["xlsx"])
         if up_file and st.button("🚀 Proses & Simpan Massal ke Database"):
             df_u = pd.read_excel(up_file)
