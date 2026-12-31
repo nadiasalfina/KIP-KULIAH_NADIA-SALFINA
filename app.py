@@ -478,7 +478,7 @@ if selected_portal == "🌐 Publikasi Umum & Analitik Data":
             """, conn_viz)
 
             conn_viz.close()
-
+            
             if not df_viz_full.empty:
 
                 st.markdown(
@@ -1011,6 +1011,17 @@ elif selected_portal == "📋 Portal Operator Seleksi":
         )
 
         conn_cek.close()
+                daftar_nomor = pd.read_sql_query(
+            """
+            SELECT no_pendaftaran, nama_siswa
+            FROM calon_pendaftar
+            ORDER BY no_pendaftaran
+            """,
+            get_db_connection()
+        )
+
+        st.write("DAFTAR NOMOR PENDAFTARAN:")
+        st.dataframe(daftar_nomor, use_container_width=True)
 
         st.info(f"Total data dalam database: {jumlah_data.iloc[0]['total']}")
         st.info(f"Nomor pendaftaran unik: {jumlah_nomor.iloc[0]['total_unik']}")
