@@ -9,7 +9,7 @@ def trimf(x, a, b, c):
     kiri = (x - a) / (b - a) if b != a else np.zeros_like(x)
     kanan = (c - x) / (c - b) if c != b else np.zeros_like(x)
     return np.clip(np.minimum(kiri, kanan), 0, 1)
-
+    
 def trapmf(x, a, b, c, d):
     """Trapezoidal Membership Function."""
     x = np.asarray(x, dtype=float)
