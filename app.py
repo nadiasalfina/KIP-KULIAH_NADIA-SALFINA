@@ -183,6 +183,35 @@ def get_db_connection():
     conn.execute("PRAGMA synchronous=NORMAL;")
     return conn
 
+def backup_database():
+    import os
+    import io
+    import sqlite3
+
+    if not os.path.exists(DB_FILE):
+        st.error("File database tidak ditemukan.")
+        return
+
+    conn_backup = sqlite3.connect(":memory:")
+    conn_asli = get_db_connection()
+
+    conn_asli.backup(conn_backup)
+    conn_asli.close()
+
+    hasil = io.BytesIO()
+    conn_backup.serialize()
+    hasil.write(conn_backup.serialize())
+    conn_backup.close()
+
+    hasil.seek(0)
+
+    st.download_button(
+        label="Unduh Cadangan Database",
+        data=hasil,
+        file_name="backup_database_kip.db",
+        mime="application/octet-stream"
+    )
+
 def init_database():
     conn = get_db_connection()
     c = conn.cursor()
@@ -998,6 +1027,14 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                 st.rerun()
    
     with tab_op2:
+        
+        
+        st.subheader("💾 Cadangan Database")
+        st.warning("Unduh cadangan sebelum melakukan perbaikan data.")
+
+        if st.button("Buat Cadangan Database"):
+        backup_database()
+    
         conn = get_db_connection()
 
         # Menghitung jumlah data yang sudah tersimpan
