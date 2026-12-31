@@ -1007,8 +1007,29 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             base_idx = cur.fetchone()[0]
 
             for i, r in df_u.iterrows():
-                no_p = str(r.get("No_Pendaftaran", f"KIP2026-{str(base_idx + i + 1).zfill(4)}"))
-                res = evaluate_applicant(r, cfg)
+
+    no_p = str(
+        r.get(
+            "No_Pendaftaran",
+            f"KIP2026-{str(base_idx + i + 1).zfill(4)}"
+        )
+    )
+
+    # Pertahankan status verifikasi sebelumnya
+    cur.execute(
+        "SELECT status_verifikasi FROM calon_pendaftar WHERE no_pendaftaran = ?",
+        (no_p,)
+    )
+
+    data_status = cur.fetchone()
+
+    status_verif = (
+        data_status[0]
+        if data_status and data_status[0]
+        else "Menunggu Verifikasi"
+    )
+
+    res = evaluate_applicant(r, cfg)
                 col_b = "Luas Bangunan" if "Luas Bangunan" in r else "Sumber Bangunan"
                 cur.execute("""
                     INSERT OR REPLACE INTO calon_pendaftar (
@@ -1016,7 +1037,7 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                         no_kip, no_kks, pekerjaan_ayah, pekerjaan_ibu, penghasilan_ayah, penghasilan_ibu,
                         kepemilikan_rumah, sumber_listrik, luas_tanah, luas_bangunan, sumber_air, mck,
                         prestasi_siswa, jumlah_tanggungan, status_verifikasi, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu Verifikasi', ?)
+                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     no_p, str(r.get("NIK", "-")), str(r.get("Nama Siswa", "-")), str(r.get("Asal Sekolah", "-")),
                     str(r.get("Pilihan Prodi 1", "-")), str(r.get("Aktif DTSEN", "-")), str(r.get("Desil DTSEN", "-")),
@@ -1024,7 +1045,7 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                     str(r.get("Pekerjaan Ibu", "-")), str(r.get("Penghasilan Ayah", "-")), str(r.get("Penghasilan Ibu", "-")),
                     str(r.get("Kepemilikan Rumah", "-")), str(r.get("Sumber Listrik", "-")), str(r.get("Luas Tanah", "-")),
                     str(r.get(col_b, "-")), str(r.get("Sumber Air", "-")), str(r.get("MCK", "-")),
-                    str(r.get("Prestasi Siswa", "-")), str(r.get("Jumlah Tanggungan", "-")), now_str
+                    str(r.get("Prestasi Siswa", "-")), str(r.get("Jumlah Tanggungan", "-")),status_verif,now_str
                 ))
                 cur.execute("""
                     INSERT OR REPLACE INTO hasil_evaluasi_fdss (
