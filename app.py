@@ -1027,9 +1027,6 @@ elif selected_portal == "📋 Portal Operator Seleksi":
 
         conn_cek.close()
 
-        up_file = st.file_uploader(
-            "Unggah File Excel Pendaftar (.xlsx)",
-            type=["xlsx"]
         )
         st.write("DAFTAR NOMOR PENDAFTARAN:")
         st.dataframe(daftar_nomor, use_container_width=True)
