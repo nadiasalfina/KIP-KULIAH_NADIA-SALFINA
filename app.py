@@ -998,6 +998,7 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                 st.rerun()
     with tab_op2:
         # PEMERIKSAAN JUMLAH DATA DATABASE
+            with tab_op2:
         conn_cek = get_db_connection()
 
         jumlah_data = pd.read_sql_query(
@@ -1010,16 +1011,27 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             conn_cek
         )
 
-        conn_cek.close()
-                daftar_nomor = pd.read_sql_query(
+        st.info(f"Total data database: {jumlah_data.iloc[0]['total']}")
+        st.info(f"Nomor pendaftaran unik: {jumlah_nomor.iloc[0]['total_unik']}")
+
+        daftar_nomor = pd.read_sql_query(
             """
             SELECT no_pendaftaran, nama_siswa
             FROM calon_pendaftar
             ORDER BY no_pendaftaran
             """,
-            get_db_connection()
+            conn_cek
         )
 
+        st.write("DAFTAR NOMOR PENDAFTARAN:")
+        st.dataframe(daftar_nomor, use_container_width=True)
+
+        conn_cek.close()
+
+        up_file = st.file_uploader(
+            "Unggah File Excel Pendaftar (.xlsx)",
+            type=["xlsx"]
+        )
         st.write("DAFTAR NOMOR PENDAFTARAN:")
         st.dataframe(daftar_nomor, use_container_width=True)
 
