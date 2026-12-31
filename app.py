@@ -1068,6 +1068,15 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             if st.button("🚀 Proses & Simpan Massal ke Database"):
 
                 df_u = pd.read_excel(up_file)
+                    df_u["No_Pendaftaran"] = (
+                    df_u["No_Pendaftaran"].astype(str).str.strip()
+                )
+
+                st.write("Jumlah data Excel:", len(df_u))
+                st.write(
+                    "Jumlah nomor pendaftaran unik:",
+                    df_u["No_Pendaftaran"].nunique()
+                )
 
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
