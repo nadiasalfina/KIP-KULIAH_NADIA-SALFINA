@@ -1006,30 +1006,30 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             cur.execute("SELECT COUNT(*) FROM calon_pendaftar")
             base_idx = cur.fetchone()[0]
 
-            for i, r in df_u.iterrows():
+                        for i, r in df_u.iterrows():
 
-    no_p = str(
-        r.get(
-            "No_Pendaftaran",
-            f"KIP2026-{str(base_idx + i + 1).zfill(4)}"
-        )
-    )
+                no_p = str(
+                    r.get(
+                        "No_Pendaftaran",
+                        f"KIP2026-{str(base_idx + i + 1).zfill(4)}"
+                    )
+                )
 
-    # Pertahankan status verifikasi sebelumnya
-    cur.execute(
-        "SELECT status_verifikasi FROM calon_pendaftar WHERE no_pendaftaran = ?",
-        (no_p,)
-    )
+                # Pertahankan status verifikasi sebelumnya
+                cur.execute(
+                    "SELECT status_verifikasi FROM calon_pendaftar WHERE no_pendaftaran = ?",
+                    (no_p,)
+                )
 
-    data_status = cur.fetchone()
+                data_status = cur.fetchone()
 
-    status_verif = (
-        data_status[0]
-        if data_status and data_status[0]
-        else "Menunggu Verifikasi"
-    )
+                status_verif = (
+                    data_status[0]
+                    if data_status and data_status[0]
+                    else "Menunggu Verifikasi"
+                )
 
-    res = evaluate_applicant(r, cfg)
+                res = evaluate_applicant(r, cfg)
                 col_b = "Luas Bangunan" if "Luas Bangunan" in r else "Sumber Bangunan"
                 cur.execute("""
                     INSERT OR REPLACE INTO calon_pendaftar (
