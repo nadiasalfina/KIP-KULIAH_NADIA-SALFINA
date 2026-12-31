@@ -1064,11 +1064,13 @@ elif selected_portal == "📋 Portal Operator Seleksi":
             key="upload_excel_pendaftar"
         )
 
+        
         if up_file is not None:
             if st.button("🚀 Proses & Simpan Massal ke Database"):
 
                 df_u = pd.read_excel(up_file)
-                    df_u["No_Pendaftaran"] = (
+
+                df_u["No_Pendaftaran"] = (
                     df_u["No_Pendaftaran"].astype(str).str.strip()
                 )
 
