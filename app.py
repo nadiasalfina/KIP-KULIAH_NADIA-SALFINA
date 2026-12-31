@@ -998,7 +998,6 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                 st.rerun()
     with tab_op2:
         # PEMERIKSAAN JUMLAH DATA DATABASE
-            with tab_op2:
         conn_cek = get_db_connection()
 
         jumlah_data = pd.read_sql_query(
