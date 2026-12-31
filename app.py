@@ -996,104 +996,136 @@ elif selected_portal == "📋 Portal Operator Seleksi":
                     f"Status verifikasi untuk {pilih_id} berhasil diperbarui!"
                 )
                 st.rerun()
+   
     with tab_op2:
-        # PEMERIKSAAN JUMLAH DATA DATABASE
-        conn_cek = get_db_connection()
+        conn = get_db_connection()
 
+        # Menghitung jumlah data yang sudah tersimpan
         jumlah_data = pd.read_sql_query(
             "SELECT COUNT(*) AS total FROM calon_pendaftar",
-            conn_cek
+            conn
         )
 
         jumlah_nomor = pd.read_sql_query(
             "SELECT COUNT(DISTINCT no_pendaftaran) AS total_unik FROM calon_pendaftar",
-            conn_cek
+            conn
         )
 
-        st.info(f"Total data database: {jumlah_data.iloc[0]['total']}")
-        st.info(f"Nomor pendaftaran unik: {jumlah_nomor.iloc[0]['total_unik']}")
+        conn.close()
 
-        daftar_nomor = pd.read_sql_query(
-            """
-            SELECT no_pendaftaran, nama_siswa
-            FROM calon_pendaftar
-            ORDER BY no_pendaftaran
-            """,
-            conn_cek
+        st.info(
+            f"Total data dalam database: {jumlah_data.iloc[0]['total']}"
         )
 
-        st.write("DAFTAR NOMOR PENDAFTARAN:")
-        st.dataframe(daftar_nomor, use_container_width=True)
-
-        conn_cek.close()
-
+        st.info(
+            f"Nomor pendaftaran unik: {jumlah_nomor.iloc[0]['total_unik']}"
         )
-        
-        st.info(f"Total data dalam database: {jumlah_data.iloc[0]['total']}")
-        st.info(f"Nomor pendaftaran unik: {jumlah_nomor.iloc[0]['total_unik']}")
-        up_file = st.file_uploader("Unggah File Excel Pendaftar (.xlsx)", type=["xlsx"])
-        if up_file and st.button("🚀 Proses & Simpan Massal ke Database"):
-            df_u = pd.read_excel(up_file)
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            conn = get_db_connection()
-            cur = conn.cursor()
-            cur.execute("SELECT COUNT(*) FROM calon_pendaftar")
-            base_idx = cur.fetchone()[0]
 
-            for i, r in df_u.iterrows():
+        # Satu tempat untuk mengunggah file Excel
+        up_file = st.file_uploader(
+            "Unggah File Excel Pendaftar (.xlsx)",
+            type=["xlsx"],
+            key="upload_excel_pendaftar"
+        )
 
-                no_p = str(
-                    r.get(
-                        "No_Pendaftaran",
-                        f"KIP2026-{str(base_idx + i + 1).zfill(4)}"
+        if up_file is not None:
+            if st.button("🚀 Proses & Simpan Massal ke Database"):
+
+                df_u = pd.read_excel(up_file)
+
+                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+                conn = get_db_connection()
+                cur = conn.cursor()
+
+                jumlah_awal = cur.execute(
+                    "SELECT COUNT(*) FROM calon_pendaftar"
+                ).fetchone()[0]
+
+                for i, r in df_u.iterrows():
+
+                    no_p = str(
+                        r.get(
+                            "No_Pendaftaran",
+                            f"KIP2026-{str(jumlah_awal + i + 1).zfill(4)}"
+                        )
                     )
+
+                    res = evaluate_applicant(r, cfg)
+
+                    col_b = (
+                        "Luas Bangunan"
+                        if "Luas Bangunan" in r
+                        else "Sumber Bangunan"
+                    )
+
+                    cur.execute("""
+                        INSERT OR REPLACE INTO calon_pendaftar (
+                            no_pendaftaran, nik, nama_siswa, asal_sekolah,
+                            prodi, aktif_dtsen, desil_dtsen,
+                            no_kip, no_kks, pekerjaan_ayah, pekerjaan_ibu,
+                            penghasilan_ayah, penghasilan_ibu,
+                            kepemilikan_rumah, sumber_listrik,
+                            luas_tanah, luas_bangunan, sumber_air, mck,
+                            prestasi_siswa, jumlah_tanggungan,
+                            status_verifikasi, updated_at
+                        )
+                        VALUES (
+                            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                            ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                            'Menunggu Verifikasi', ?
+                        )
+                    """, (
+                        no_p,
+                        str(r.get("NIK", "-")),
+                        str(r.get("Nama Siswa", "-")),
+                        str(r.get("Asal Sekolah", "-")),
+                        str(r.get("Pilihan Prodi 1", "-")),
+                        str(r.get("Aktif DTSEN", "-")),
+                        str(r.get("Desil DTSEN", "-")),
+                        str(r.get("No. KIP", "-")),
+                        str(r.get("No. KKS", "-")),
+                        str(r.get("Pekerjaan Ayah", "-")),
+                        str(r.get("Pekerjaan Ibu", "-")),
+                        str(r.get("Penghasilan Ayah", "-")),
+                        str(r.get("Penghasilan Ibu", "-")),
+                        str(r.get("Kepemilikan Rumah", "-")),
+                        str(r.get("Sumber Listrik", "-")),
+                        str(r.get("Luas Tanah", "-")),
+                        str(r.get(col_b, "-")),
+                        str(r.get("Sumber Air", "-")),
+                        str(r.get("MCK", "-")),
+                        str(r.get("Prestasi Siswa", "-")),
+                        str(r.get("Jumlah Tanggungan", "-")),
+                        now_str
+                    ))
+
+                    cur.execute("""
+                        INSERT OR REPLACE INTO hasil_evaluasi_fdss (
+                            no_pendaftaran, skor_pakar, indeks_fuzzy,
+                            kategori_keputusan, flag_gugur,
+                            keterangan, rincian_json, evaluated_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        no_p,
+                        res["Skor_Pakar"],
+                        res["Indeks_Fuzzy"],
+                        res["Kategori_Keputusan"],
+                        1 if res["Flag_Gugur"] else 0,
+                        res["Keterangan"],
+                        json.dumps(res["Detail_Poin"]),
+                        now_str
+                    ))
+
+                conn.commit()
+                conn.close()
+
+                st.success(
+                    f"Berhasil memproses {len(df_u)} baris data Excel."
                 )
+                st.rerun()
 
-                # Pertahankan status verifikasi sebelumnya
-                cur.execute(
-                    "SELECT status_verifikasi FROM calon_pendaftar WHERE no_pendaftaran = ?",
-                    (no_p,)
-                )
-
-                data_status = cur.fetchone()
-
-                status_verif = (
-                    data_status[0]
-                    if data_status and data_status[0]
-                    else "Menunggu Verifikasi"
-                )
-
-                res = evaluate_applicant(r, cfg)
-                col_b = "Luas Bangunan" if "Luas Bangunan" in r else "Sumber Bangunan"
-                cur.execute("""
-                    INSERT OR REPLACE INTO calon_pendaftar (
-                        no_pendaftaran, nik, nama_siswa, asal_sekolah, prodi, aktif_dtsen, desil_dtsen,
-                        no_kip, no_kks, pekerjaan_ayah, pekerjaan_ibu, penghasilan_ayah, penghasilan_ibu,
-                        kepemilikan_rumah, sumber_listrik, luas_tanah, luas_bangunan, sumber_air, mck,
-                        prestasi_siswa, jumlah_tanggungan, status_verifikasi, updated_at
-                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    no_p, str(r.get("NIK", "-")), str(r.get("Nama Siswa", "-")), str(r.get("Asal Sekolah", "-")),
-                    str(r.get("Pilihan Prodi 1", "-")), str(r.get("Aktif DTSEN", "-")), str(r.get("Desil DTSEN", "-")),
-                    str(r.get("No. KIP", "-")), str(r.get("No. KKS", "-")), str(r.get("Pekerjaan Ayah", "-")),
-                    str(r.get("Pekerjaan Ibu", "-")), str(r.get("Penghasilan Ayah", "-")), str(r.get("Penghasilan Ibu", "-")),
-                    str(r.get("Kepemilikan Rumah", "-")), str(r.get("Sumber Listrik", "-")), str(r.get("Luas Tanah", "-")),
-                    str(r.get(col_b, "-")), str(r.get("Sumber Air", "-")), str(r.get("MCK", "-")),
-                    str(r.get("Prestasi Siswa", "-")), str(r.get("Jumlah Tanggungan", "-")),status_verif,now_str
-                ))
-                cur.execute("""
-                    INSERT OR REPLACE INTO hasil_evaluasi_fdss (
-                        no_pendaftaran, skor_pakar, indeks_fuzzy, kategori_keputusan,
-                        flag_gugur, keterangan, rincian_json, evaluated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    no_p, res["Skor_Pakar"], res["Indeks_Fuzzy"], res["Kategori_Keputusan"],
-                    1 if res["Flag_Gugur"] else 0, res["Keterangan"], json.dumps(res["Detail_Poin"]), now_str
-                ))
-            conn.commit()
-            conn.close()
-            st.success(f"Berhasil memproses {len(df_u)} pendaftar baru secara real-time!")
-            st.rerun()
 
     with tab_op3:
         conn = get_db_connection()
